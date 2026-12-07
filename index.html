@@ -119,7 +119,7 @@
       gap: 12px;
     }
     .btn.menu-toggle {
-      display: none;
+      display: inline-flex;
       width: 44px;
       height: 44px;
       padding: 0;
@@ -940,9 +940,13 @@
       cursor: pointer;
     }
 
+    @media (min-width: 961px) {
+      .shell.sidebar-collapsed { grid-template-columns: 1fr; }
+      .shell.sidebar-collapsed .sidebar { display: none; }
+    }
+
     @media (max-width: 960px) {
       .shell { grid-template-columns: 1fr; }
-      .btn.menu-toggle { display: inline-flex; }
       .drawer-head { display: flex; }
       #kbd-hint { display: none; }
       .sidebar {
@@ -1112,7 +1116,7 @@
   <!-- TOP HEADER -->
   <header class="topbar">
     <div class="brand">
-      <button type="button" class="btn menu-toggle" id="menu-toggle" aria-label="Open lessons menu" aria-controls="sidebar" aria-expanded="false">
+      <button type="button" class="btn menu-toggle" id="menu-toggle" title="Show / hide lessons" aria-label="Toggle lessons sidebar" aria-controls="sidebar" aria-expanded="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
       </button>
       <div class="brand-mark">S1</div>
@@ -2191,22 +2195,45 @@
   </div>
 
   <script>
-    // Attach mobile drawer & theme controls FIRST before optional CDN libs (Lucide/Mermaid)
+    // Attach desktop/mobile sidebar toggle & theme controls FIRST before optional CDN libs (Lucide/Mermaid)
+    const shellEl = document.querySelector('.shell');
     const sidebarEl = document.getElementById('sidebar');
     const backdropEl = document.getElementById('drawer-backdrop');
     const menuToggleEl = document.getElementById('menu-toggle');
     const menuCloseEl = document.getElementById('menu-close');
+    function syncMenuAria() {
+      if (!menuToggleEl) return;
+      if (window.innerWidth <= 960) {
+        menuToggleEl.setAttribute('aria-expanded', sidebarEl && sidebarEl.classList.contains('open') ? 'true' : 'false');
+      } else {
+        menuToggleEl.setAttribute('aria-expanded', shellEl && shellEl.classList.contains('sidebar-collapsed') ? 'false' : 'true');
+      }
+    }
     function setDrawer(open) {
       if (!sidebarEl || !backdropEl) return;
       sidebarEl.classList.toggle('open', open);
       backdropEl.classList.toggle('open', open);
       document.body.style.overflow = open ? 'hidden' : '';
-      if (menuToggleEl) menuToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+      syncMenuAria();
     }
-    if (menuToggleEl) menuToggleEl.addEventListener('click', () => setDrawer(!sidebarEl.classList.contains('open')));
+    if (menuToggleEl) {
+      menuToggleEl.addEventListener('click', () => {
+        if (window.innerWidth <= 960) {
+          setDrawer(!sidebarEl.classList.contains('open'));
+        } else if (shellEl) {
+          shellEl.classList.toggle('sidebar-collapsed');
+          syncMenuAria();
+        }
+      });
+    }
     if (menuCloseEl) menuCloseEl.addEventListener('click', () => setDrawer(false));
     if (backdropEl) backdropEl.addEventListener('click', () => setDrawer(false));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 960 && sidebarEl && sidebarEl.classList.contains('open')) setDrawer(false);
+      syncMenuAria();
+    });
+    syncMenuAria();
 
     // Theme toggle + mobile theme-color sync
     const themeToggleEl = document.getElementById('theme-toggle');
