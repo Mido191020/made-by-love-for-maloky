@@ -1,4 +1,6 @@
-# Sorting I — Interactive Field Guide (CIE 205 Lecture 8)
+# Sorting I — Interactive Field Guide (CIE 205 Lecture 8) · Made by love for Maloky
+
+**Live Site (GitHub Pages):** https://mido191020.github.io/made-by-love-for-maloky/
 
 Created in `C:\dev\knowledge-base\sorting-i-studio\` using:
 - **Unslop** (`C:\dev\unslop\`) — Warm Light editorial token ramp (`#f7f4ee`, `#fdfbf7`, `#1f1b16`), 4px spacing grid, `Newsreader` + `Instrument Sans` + `JetBrains Mono`.

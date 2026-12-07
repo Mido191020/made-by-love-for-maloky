@@ -3,7 +3,7 @@
 > **Course:** Data Structures & Algorithms (CIE 205 · Zewail City UST)  
 > **Topic:** Bubble Sort, Selection Sort, Insertion Sort (Left-Sorted, Descending, Right-Sorted) & Merge Sort  
 > **Companion Lecture Notes:** [`Sorting_I_Full_Lecture.md`](./Sorting_I_Full_Lecture.md)  
-> **Interactive Visualizer:** [`index.html`](./index.html) (*Made with love for Malak*)
+> **Interactive Visualizer:** [`index.html`](./index.html) (*Made by love for Maloky*)
 
 ---
 

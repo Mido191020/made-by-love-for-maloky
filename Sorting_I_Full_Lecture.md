@@ -3,7 +3,7 @@
 > **Course:** Data Structures & Algorithms (CIE 205 · Zewail City UST)  
 > **Instructor:** Dr. Mohamed Tolba  
 > **Source Slides:** All 43 slides rendered in [`slides/`](./slides/) (`slide_01.png` – `slide_43.png`)  
-> **Interactive Site:** [`index.html`](./index.html) (*Made with love for Malak*)
+> **Interactive Site:** [`index.html`](./index.html) (*Made by love for Maloky*)
 
 ---
 
