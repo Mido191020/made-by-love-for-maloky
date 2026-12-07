@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting Lab · Made with love for Malak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    /* Unslop Warm Light + Algo Lab Dark Ramp (4px Grid, Zero Glows/Gradients) */
+    :root {
+      --bg: #f7f4ee;
+      --surface: #fdfbf7;
+      --raised: #efe9df;
+      --hairline: rgba(31, 27, 22, 0.09);
+      --hairline-strong: rgba(31, 27, 22, 0.2);
+      --ink: #1f1b16;
+      --ink-2: #5e554a;
+      --ink-3: #7b7266;
+      --accent: #d95d39;
+      --accent-ink: #b54222;
+      --accent-soft: rgba(217, 93, 57, 0.12);
+      --good: #16a34a;
+      --good-soft: rgba(22, 163, 74, 0.13);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.13);
+      --bad: #dc2626;
+      --bad-soft: rgba(220, 38, 38, 0.12);
+      --info: #0369a1;
+      --info-soft: rgba(3, 105, 161, 0.12);
+      --code-bg: #1c1a18;
+      --code-ink: #efe9de;
+      --syn-kw: #e89274;
+      --syn-type: #7ec4cf;
+      --syn-num: #e5c07b;
+      --syn-cmt: #8c857b;
+      --syn-fn: #d9b86c;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0c0e;
+      --surface: #141619;
+      --raised: #1d2025;
+      --hairline: rgba(239, 233, 222, 0.09);
+      --hairline-strong: rgba(239, 233, 222, 0.2);
+      --ink: #efe9de;
+      --ink-2: #a8a298;
+      --ink-3: #7e786f;
+      --accent: #e2705a;
+      --accent-ink: #f08d79;
+      --accent-soft: rgba(226, 112, 90, 0.16);
+      --good: #4cc38a;
+      --good-soft: rgba(76, 195, 138, 0.15);
+      --warn: #eab308;
+      --warn-soft: rgba(234, 179, 8, 0.15);
+      --bad: #e5484d;
+      --bad-soft: rgba(229, 72, 77, 0.16);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.15);
+      --code-bg: #0f1114;
+      --code-ink: #efe9de;
+      --syn-kw: #f08d79;
+      --syn-type: #7ec4cf;
+      --syn-num: #e5c07b;
+      --syn-cmt: #7e786f;
+      --syn-fn: #dfc07a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-weight: 500;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .love-dedication {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 268px 1fr;
+      min-height: calc(100vh - 56px);
+    }
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--hairline); }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      border-right: 1px solid var(--hairline);
+      padding: 20px 16px;
+      background: var(--surface);
+    }
+    .side-heading {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-3);
+      margin: 16px 8px 8px;
+    }
+    .side-heading:first-child { margin-top: 0; }
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: background-color 0.15s ease-out, color 0.15s ease-out;
+    }
+    .nav-item:hover { background: var(--raised); color: var(--ink); }
+    .nav-item.active {
+      background: var(--raised);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .nav-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    .progress-box {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .progress-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--hairline-strong);
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transform-origin: left;
+      transition: transform 0.25s ease-out;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 28px 32px 56px;
+      min-width: 0;
+    }
+    @media (max-width: 640px) {
+      .main { padding: 20px 16px 40px; }
+    }
+
+    .lesson-view { display: none; }
+    .lesson-view.active { display: block; }
+
+    .lesson-header {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .trail {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .lesson-header h1 {
+      font-size: clamp(26px, 3.5vw, 34px);
+      line-height: 1.15;
+    }
+
+    /* Cards & Grids */
+    .grid-walkthrough {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid-walkthrough { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-gap { margin-bottom: 20px; }
+    .index-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-2);
+      border-bottom: 1.5px solid var(--accent);
+      padding-bottom: 2px;
+      margin-bottom: 12px;
+    }
+
+    /* Stepper */
+    .stepper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .step-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-dot {
+      width: 24px;
+      height: 6px;
+      border-radius: 3px;
+      border: none;
+      background: var(--hairline-strong);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.15s ease-out;
+    }
+    .step-dot.active { background: var(--accent); }
+    .step-dot.done { background: var(--ink-2); }
+
+    .kind-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      margin-bottom: 8px;
+    }
+
+    /* Interactive Tile Stage */
+    .tile-stage {
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 24px 16px;
+      margin-bottom: 16px;
+      min-height: 168px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+    }
+    .tile-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .tile {
+      width: 56px;
+      height: 64px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--hairline-strong);
+      box-shadow: 0 4px 0 var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      position: relative;
+      transition: transform 0.2s ease-out, border-color 0.2s ease-out, background-color 0.2s ease-out;
+    }
+    .tile-val { font-size: 17px; font-weight: 600; }
+    .tile-idx { font-size: 10px; color: var(--ink-3); margin-top: 2px; }
+    .tile.compare { border-color: var(--warn); background: var(--warn-soft); transform: translateY(-4px); }
+    .tile.swap { border-color: var(--bad); background: var(--bad-soft); transform: translateY(-6px); }
+    .tile.sorted { border-color: var(--good); background: var(--good-soft); }
+    .tile.pivot { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-4px); }
+    .tile-pointer {
+      position: absolute;
+      top: -22px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      white-space: nowrap;
+    }
+    .stage-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      text-align: center;
+    }
+
+    /* Controls & Buttons */
+    .btn {
+      appearance: none;
+      background: var(--raised);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease-out, transform 0.1s ease-out;
+    }
+    .btn:hover { background: var(--hairline-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn:focus-visible, select:focus-visible, input:focus-visible, .nav-item:focus-visible, .quiz-opt:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: 13px;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Code with syntax highlight & line highlight */
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      border-radius: 8px;
+      padding: 12px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+    .code-line {
+      padding: 0 16px;
+      white-space: pre;
+      border-left: 3px solid transparent;
+    }
+    .code-line.hl {
+      background: rgba(226, 112, 90, 0.22);
+      border-left-color: var(--accent);
+    }
+    .ln {
+      display: inline-block;
+      width: 24px;
+      color: #7e786f;
+      user-select: none;
+    }
+    .syn-kw { color: var(--syn-kw); font-weight: 500; }
+    .syn-type { color: var(--syn-type); }
+    .syn-num { color: var(--syn-num); }
+    .syn-cmt { color: var(--syn-cmt); font-style: italic; }
+    .syn-fn { color: var(--syn-fn); }
+
+    /* Callouts */
+    .tip-box {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+    .tip-box strong { color: var(--accent-ink); }
+
+    /* Reference Sub-tabs */
+    .ref-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .ref-tab {
+      appearance: none;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .ref-tab.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+    .ref-pane { display: none; }
+    .ref-pane.active { display: block; }
+    .flow-box {
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .steps-ol {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    .steps-ol li { margin-bottom: 6px; }
+
+    /* Media Frames */
+    .media-frame {
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .media-frame img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto;
+    }
+    .media-caption {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: 8px;
+    }
+    .media-caption a { color: var(--accent-ink); text-decoration: none; }
+    .media-caption a:hover { text-decoration: underline; }
+
+    /* Interactive Search Race & Symbol Cheat Strip */
+    .race-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .race-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--raised);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+    }
+    .race-box span { font-size: 9px; color: var(--ink-3); }
+    .race-box.visited { background: var(--warn-soft); border-color: var(--warn); }
+    .race-box.found { background: var(--good-soft); border-color: var(--good); font-weight: 600; }
+    .race-box.discarded { opacity: 0.4; }
+
+    .sym-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .sym-pill {
+      appearance: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--raised);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .sym-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .sym-detail {
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    /* Everyday Systems Compact Grid */
+    .sys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+    }
+    .sys-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      font-size: 12.5px;
+    }
+    .sys-item strong { display: block; color: var(--ink); margin-bottom: 2px; }
+    .sys-item span { color: var(--ink-2); }
+
+    /* Adaptivity & Memory Bar */
+    .mem-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      margin: 6px 0 12px;
+    }
+    .mem-fill {
+      height: 100%;
+      transform-origin: left;
+      transition: transform 0.25s ease-out;
+    }
+
+    /* Merge Sort Interactive Stepper */
+    .merge-stage {
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 20px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .merge-groups {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .merge-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--hairline-strong);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .merge-group.active-left { border-color: var(--info); background: var(--info-soft); }
+    .merge-group.active-right { border-color: var(--warn); background: var(--warn-soft); }
+    .merge-group.merged { border-color: var(--good); background: var(--good-soft); }
+    .merge-chip {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--raised);
+    }
+
+    /* Bars Visualizer (GPU scaleY ONLY — no height animations) */
+    .bars-stage {
+      height: 244px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      padding: 28px 12px 8px;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .bar-col {
+      flex: 1;
+      max-width: 56px;
+      height: 204px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+    .bar-ptr {
+      position: absolute;
+      top: -20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .bar-track { width: 100%; height: 156px; display: flex; align-items: flex-end; }
+    .bar {
+      width: 100%;
+      height: 156px;
+      background: var(--ink-2);
+      border-radius: 4px 4px 0 0;
+      transform-origin: bottom;
+      transition: transform 0.2s ease-out, background-color 0.2s ease-out;
+    }
+    .bar.compare { background: var(--warn); }
+    .bar.swap { background: var(--bad); }
+    .bar.sorted { background: var(--good); }
+    .bar.keybar { background: var(--accent); }
+    .bar-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .bar-idx { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--ink-3); }
+
+    /* Live Registers & Condition Strip */
+    .reg-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .reg-pill {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink);
+    }
+    .reg-cond {
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--info-soft);
+      color: var(--info);
+      font-weight: 500;
+    }
+
+    /* Pass Chips */
+    .pass-chip {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin: 1px 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    .pass-sorted { background: var(--good-soft); color: var(--good); font-weight: 600; }
+    .pass-unsorted { background: var(--raised); color: var(--ink-2); }
+
+    /* Tables & Quiz */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); }
+    th { background: var(--raised); color: var(--ink-2); font-weight: 500; }
+
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-top: 8px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .quiz-opt:hover { background: var(--raised); }
+    .quiz-opt.correct { background: var(--good-soft); border-color: var(--good); font-weight: 500; }
+    .quiz-opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+
+    .bug-card {
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+    .bug-explain {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--raised);
+      font-size: 12.5px;
+      color: var(--ink-2);
+      display: none;
+    }
+    .bug-explain.show { display: block; }
+
+    .rare-token-card {
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+    }
+    .rare-token-card h3 { font-size: 18px; margin-bottom: 6px; }
+    .rare-token-src {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-top: 8px;
+    }
+
+    kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--raised);
+      color: var(--ink-2);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">S1</div>
+      <div class="brand-title">CIE 205 · Sorting I Interactive Lab</div>
+      <span class="love-dedication">
+        <i data-lucide="heart" style="width:14px;height:14px;stroke-width:1.75"></i>
+        Made with love for Malak
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <span class="mono" style="font-size:12px;color:var(--ink-3);" id="kbd-hint">Keys: <kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd> <kbd>R</kbd></span>
+      <button class="btn" id="theme-toggle" aria-label="Toggle theme">
+        <i data-lucide="moon" style="width:16px;height:16px;stroke-width:1.5"></i>
+        <span>Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="side-heading">Lecture 8 · Sorting I</div>
+      <ul class="nav-list">
+        <li><button class="nav-item active" data-lesson="intro"><span class="nav-left"><span class="nav-num">01</span> Motivation &amp; Search Race</span></button></li>
+        <li><button class="nav-item" data-lesson="properties"><span class="nav-left"><span class="nav-num">02</span> 4 Properties &amp; Adaptivity</span></button></li>
+        <li><button class="nav-item" data-lesson="bubble"><span class="nav-left"><span class="nav-num">03</span> Bubble Sort</span></button></li>
+        <li><button class="nav-item" data-lesson="selection"><span class="nav-left"><span class="nav-num">04</span> Selection Sort</span></button></li>
+        <li><button class="nav-item" data-lesson="insertion"><span class="nav-left"><span class="nav-num">05</span> Insertion Sort</span></button></li>
+      </ul>
+
+      <div class="side-heading">PS7 Lab &amp; Deep Mastery</div>
+      <ul class="nav-list">
+        <li><button class="nav-item" data-lesson="quicksort"><span class="nav-left"><span class="nav-num">06</span> Quick Sort &amp; Merge Stepper</span></button></li>
+        <li><button class="nav-item" data-lesson="ps7"><span class="nav-left"><span class="nav-num">07</span> PS7 Live Sandbox (Q1–Q5)</span></button></li>
+        <li><button class="nav-item" data-lesson="mistakes"><span class="nav-left"><span class="nav-num">08</span> Chooser &amp; Bug Quiz</span></button></li>
+        <li><button class="nav-item" data-lesson="rare"><span class="nav-left"><span class="nav-num">09</span> Rare Tokens &amp; Growth Chart</span></button></li>
+      </ul>
+
+      <div class="progress-box">
+        <div style="display:flex;justify-content:space-between;">
+          <span>Malak's progress</span>
+          <strong class="mono" id="prog-text">1 / 9</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="transform:scaleX(0.111)"></div></div>
+      </div>
+    </aside>
+
+    <!-- MAIN LESSON AREA -->
+    <main class="main">
+
+      <!-- 01: MOTIVATION, SEARCH RACE, SYMBOLS & COMICS -->
+      <section class="lesson-view active" id="lesson-intro">
+        <div class="lesson-header">
+          <div class="trail">01 · Lecture 8 · Slides 3–7 · Motivation &amp; Definition</div>
+          <h1>Why Do We Sort Everything?</h1>
+        </div>
+
+        <div class="grid-walkthrough">
+          <div class="card">
+            <span class="index-tag">Core intuition</span>
+            <p style="margin-top:0;color:var(--ink-2);">
+              <strong>Definition:</strong> Sorting rearranges a collection of elements into a defined monotonic order (ascending or descending) based on a comparison key.
+            </p>
+            <ul style="color:var(--ink-2);padding-left:18px;">
+              <li><strong>Fast search:</strong> Unsorted array = <code>O(n)</code> linear scan. Sorted array = <code>O(log n)</code> binary search.</li>
+              <li><strong>Instant order statistics:</strong> Minimum, maximum, median, and duplicate detection become trivial once ordered.</li>
+              <li><strong>The big idea of Simple Sorts:</strong> Bubble, Selection, and Insertion all grow a <em>sorted region</em> one element per pass.</li>
+            </ul>
+            <div class="tip-box">
+              <strong>Tip for Malak:</strong> Whenever an exam asks "Why sort before searching?", the magic phrase is: <em>sorting enables Binary Search, dropping lookup from O(n) to O(log n)</em>.
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Real-world photo</span>
+            <div class="media-frame" style="margin-top:0;">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Playing_Cards_7547.JPG?width=640" alt="Playing cards fanned out" loading="lazy" />
+              <div class="media-caption">Real photo: Wikimedia Commons — Sorting a hand of cards is literally Insertion Sort in real life</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P0 #2: Interactive Linear vs Binary Search Race -->
+        <div class="card card-gap">
+          <div class="stepper-bar">
+            <span class="index-tag" style="margin-bottom:0;">Interactive Search Race · Slides 4 &amp; 7</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;" id="race-targets">
+              <span style="font-size:12.5px;color:var(--ink-2);">Pick target:</span>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <strong>Unsorted · Linear Search <code>O(n)</code></strong>
+                <span class="mono" id="lin-count" style="color:var(--warn);"></span>
+              </div>
+              <div class="race-row" id="lin-row"></div>
+              <div class="mono" id="lin-path" style="font-size:11.5px;color:var(--ink-3);"></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <strong>Sorted · Binary Search <code>O(log2 n)</code></strong>
+                <span class="mono" id="bin-count" style="color:var(--good);"></span>
+              </div>
+              <div class="race-row" id="bin-row"></div>
+              <div class="mono" id="bin-path" style="font-size:11.5px;color:var(--ink-3);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P1 #7: Clickable Code Symbols Cheat Strip -->
+        <div class="card card-gap">
+          <span class="index-tag">Clickable Code Symbols Cheat Strip</span>
+          <p style="margin-top:0;font-size:13px;color:var(--ink-2);">Click any symbol you see in Lecture 8 or PS7 C++ code to decode its exact role:</p>
+          <div class="sym-strip" id="sym-strip"></div>
+          <div class="sym-detail" id="sym-detail"></div>
+        </div>
+
+        <!-- P2 #8: Slide 5 Everyday Systems -->
+        <div class="card card-gap">
+          <span class="index-tag">Slide 5 · 7 Everyday Systems Powered by Sorting</span>
+          <div class="sys-grid">
+            <div class="sys-item"><strong>Phone Contacts</strong><span>Alphabetical A–Z lookup</span></div>
+            <div class="sys-item"><strong>E-Commerce</strong><span>Price low-to-high &amp; ratings</span></div>
+            <div class="sys-item"><strong>Exam Leaderboards</strong><span>Top-K scores &amp; GPA ranks</span></div>
+            <div class="sys-item"><strong>Database Indexes</strong><span>B-Tree range queries</span></div>
+            <div class="sys-item"><strong>OS Schedulers</strong><span>Priority &amp; deadline queues</span></div>
+            <div class="sys-item"><strong>File Explorers</strong><span>Sort by name, date, or size</span></div>
+            <div class="sys-item"><strong>Duplicate Removal</strong><span>Equal keys become adjacent</span></div>
+          </div>
+        </div>
+
+        <!-- P2 #8: Verified Curated Comics & Photos -->
+        <div class="grid-2">
+          <div class="card">
+            <span class="index-tag">Classic CS comic · xkcd #1185</span>
+            <div class="media-frame" style="margin-top:0;">
+              <img src="https://imgs.xkcd.com/comics/ineffective_sorts.png" alt="xkcd 1185 Ineffective Sorts" loading="lazy" />
+              <div class="media-caption">Randall Munroe, <a href="https://xkcd.com/1185/" target="_blank" rel="noopener">xkcd #1185 — Ineffective Sorts</a></div>
+            </div>
+          </div>
+          <div class="card">
+            <span class="index-tag">Google HQ 2007 · Obama on Bubble Sort</span>
+            <div class="media-frame" style="margin-top:0;">
+              <img src="https://i.ytimg.com/vi/m4yVlPqeZwo/maxresdefault.jpg" alt="Barack Obama at Google HQ 2007" loading="lazy" />
+              <div class="media-caption">Eric Schmidt asked Senator Obama the most efficient way to sort a million 32-bit integers. Obama replied: <em>"I think the bubble sort would be the wrong way to go."</em> (<a href="https://www.youtube.com/watch?v=k4RRi_ntQc8" target="_blank" rel="noopener">Video</a>)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card">
+            <span class="index-tag">CS-Comics #1 · Algorithms</span>
+            <div class="media-frame" style="margin-top:0;">
+              <img src="https://www.cs-comics.com/wp-content/uploads/2018/08/Algorithms_1_FullComic.png" alt="CS-Comics Algorithms #1" loading="lazy" />
+              <div class="media-caption">Source: <a href="https://www.cs-comics.com/" target="_blank" rel="noopener">CS-Comics #1 — Algorithms</a></div>
+            </div>
+          </div>
+          <div class="card">
+            <span class="index-tag">xkcd #3026 · Linear Sort</span>
+            <div class="media-frame" style="margin-top:0;">
+              <img src="https://imgs.xkcd.com/comics/linear_sort.png" alt="xkcd 3026 Linear Sort" loading="lazy" />
+              <div class="media-caption">Randall Munroe, <a href="https://xkcd.com/3026/" target="_blank" rel="noopener">xkcd #3026 — Linear Sort</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02: 4 PROPERTIES, STABILITY & ADAPTIVITY SIMULATOR -->
+      <section class="lesson-view" id="lesson-properties">
+        <div class="lesson-header">
+          <div class="trail">02 · Lecture 8 · Slides 8–13 · Properties of Sorting</div>
+          <h1>The 4 Properties, Stability &amp; Adaptivity</h1>
+        </div>
+
+        <div class="card card-gap">
+          <div class="stepper-bar">
+            <span class="index-tag" style="margin-bottom:0;">Interactive Stability Walkthrough</span>
+            <div class="step-dots" id="stab-dots"></div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" id="stab-prev"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Prev</button>
+              <button class="btn btn-primary" id="stab-next">Next <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+            </div>
+          </div>
+          <div class="tile-stage" id="stab-stage"></div>
+          <div id="stab-kind" class="kind-pill"></div>
+          <h3 id="stab-title" style="font-size:20px;margin-bottom:6px;"></h3>
+          <p id="stab-body" style="color:var(--ink-2);margin:0;"></p>
+          <div class="tip-box">
+            <strong>Slide 10 Classroom Example:</strong> Input records <code>[Ali(85), Sara(90), Omar(85)]</code> sorted descending by grade. A <strong>stable</strong> sort guarantees <code>[Sara(90), Ali(85), Omar(85)]</code> (Ali stays ahead of Omar). Changing <code>&gt;</code> to <code>&gt;=</code> silently breaks stability!
+          </div>
+        </div>
+
+        <!-- P0 #3: Interactive Adaptivity Simulator & In-Place Memory Bar -->
+        <div class="grid-2">
+          <div class="card">
+            <span class="index-tag">Interactive Adaptivity Simulator (n = 9)</span>
+            <p style="margin-top:0;font-size:13px;color:var(--ink-2);">Toggle input disorder to watch Insertion Sort adapt while Selection Sort stays locked at <code>36</code> comparisons:</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;" id="adapt-btns">
+              <button class="btn btn-sm btn-active" data-mode="sorted">Nearly / Already Sorted</button>
+              <button class="btn btn-sm" data-mode="partial">Partially Sorted</button>
+              <button class="btn btn-sm" data-mode="reverse">Reverse Sorted</button>
+            </div>
+            <div class="mono" id="adapt-arr" style="font-size:12px;padding:8px 10px;border-radius:6px;background:var(--raised);margin-bottom:12px;"></div>
+            <table>
+              <thead><tr><th>Algorithm</th><th>Comparisons</th><th>Shifts / Swaps</th><th>Adaptive?</th></tr></thead>
+              <tbody id="adapt-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">In-Place Memory Footprint · Slide 11</span>
+            <p style="margin-top:0;font-size:13px;color:var(--ink-2);">In-place sorts reuse the input array with only a few scalar registers (<code>i, j, temp/key</code>):</p>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;">
+              <strong>Bubble / Selection / Insertion</strong>
+              <span class="mono" style="color:var(--good);">O(1) · ~12 Bytes</span>
+            </div>
+            <div class="mem-bar"><div class="mem-fill" style="background:var(--good);transform:scaleX(0.06);"></div></div>
+
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;">
+              <strong>Merge Sort (Auxiliary Buffer)</strong>
+              <span class="mono" style="color:var(--warn);">O(n) · ~4n Bytes</span>
+            </div>
+            <div class="mem-bar"><div class="mem-fill" style="background:var(--warn);transform:scaleX(0.88);"></div></div>
+
+            <table style="margin-top:12px;">
+              <thead><tr><th>Property</th><th>Exam Definition</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Stable</strong></td><td>Equal keys keep original order (<code>Ali(85)</code> before <code>Omar(85)</code>).</td></tr>
+                <tr><td><strong>In-Place</strong></td><td><code>O(1)</code> extra memory; no auxiliary array proportional to <code>n</code>.</td></tr>
+                <tr><td><strong>Comparison</strong></td><td>Uses <code>&lt;</code> / <code>&gt;</code>; theoretical lower bound <code>&Omega;(n log n)</code>.</td></tr>
+                <tr><td><strong>Adaptive</strong></td><td>Faster on nearly sorted data (<code>O(n)</code> best case).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="index-tag">Wikimedia stability diagram</span>
+          <div class="media-frame" style="margin-top:0;">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sorting_playing_cards_using_stable_sort.svg" alt="Stable sort cards diagram" loading="lazy" />
+            <div class="media-caption">Diagram: <a href="https://commons.wikimedia.org/wiki/File:Sorting_playing_cards_using_stable_sort.svg" target="_blank" rel="noopener">Wikimedia Commons — Stable Sort with Playing Cards</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03: BUBBLE SORT -->
+      <section class="lesson-view" id="lesson-bubble">
+        <div class="lesson-header">
+          <div class="trail">03 · Lecture 8 · Slides 14–22 · Bubble Sort</div>
+          <h1>Bubble Sort: Adjacent Swaps &amp; Early Exit</h1>
+        </div>
+
+        <div class="grid-walkthrough">
+          <div class="card">
+            <div class="stepper-bar">
+              <span class="index-tag" style="margin-bottom:0;">Step-by-step walkthrough</span>
+              <div class="step-dots" id="bubble-dots"></div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn" id="bubble-prev"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>
+                <button class="btn btn-primary" id="bubble-next">Next <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+              </div>
+            </div>
+            <div class="tile-stage" id="bubble-stage"></div>
+            <div id="bubble-kind" class="kind-pill"></div>
+            <h3 id="bubble-title" style="font-size:20px;margin-bottom:6px;"></h3>
+            <p id="bubble-body" style="color:var(--ink-2);margin:0;"></p>
+            <div class="tip-box">
+              <strong>Trick to remember:</strong> Outer loop <code>i</code> counts how many largest items are already locked at the right end, so inner loop stops at <code>n - i - 1</code>. Adding <code>bool swapped</code> makes Best Case <strong>O(n)</strong>.
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Reference · Slide 19 &amp; 20</span>
+            <div class="ref-tabs" data-group="bubble-ref">
+              <button class="ref-tab active" data-pane="cpp">C++ Code</button>
+              <button class="ref-tab" data-pane="pseudo">Pseudocode</button>
+              <button class="ref-tab" data-pane="flow">Flowchart</button>
+              <button class="ref-tab" data-pane="steps">Steps</button>
+            </div>
+            <div class="ref-pane active" data-group="bubble-ref" data-pane="cpp">
+              <div class="code-box" id="bubble-code"></div>
+            </div>
+            <div class="ref-pane" data-group="bubble-ref" data-pane="pseudo">
+              <div class="code-box"><div class="code-line"><span class="ln">1</span>BubbleSort(A[0 ... n-1])</div><div class="code-line"><span class="ln">2</span>  for i = 0 to n - 2</div><div class="code-line"><span class="ln">3</span>    swapped = false</div><div class="code-line"><span class="ln">4</span>    for j = 0 to n - i - 2</div><div class="code-line"><span class="ln">5</span>      if A[j] &gt; A[j + 1] then</div><div class="code-line"><span class="ln">6</span>        swap(A[j], A[j + 1]); swapped = true</div><div class="code-line"><span class="ln">7</span>    if not swapped then break</div><div class="code-line"><span class="ln">8</span>end BubbleSort</div></div>
+            </div>
+            <div class="ref-pane" data-group="bubble-ref" data-pane="flow">
+              <div class="flow-box"><div class="mermaid">flowchart TD
+  S(["Start"]) --> O{"i &lt; n - 1?"}
+  O -- "No" --> E(["Sorted"])
+  O -- "Yes" --> F["swapped = false"] --> I{"j &lt; n - i - 1?"}
+  I -- "Yes" --> C{"A[j] &gt; A[j+1]?"}
+  C -- "Yes" --> W["Swap &amp; swapped = true"] --> J["j++"] --> I
+  C -- "No" --> J
+  I -- "No" --> K{"!swapped?"}
+  K -- "Yes" --> E
+  K -- "No" --> II["i++"] --> O</div></div>
+            </div>
+            <div class="ref-pane" data-group="bubble-ref" data-pane="steps">
+              <ol class="steps-ol">
+                <li>Run outer pass <code>i</code> from <code>0</code> to <code>n - 2</code>.</li>
+                <li>Set <code>swapped = false</code> at the start of the pass.</li>
+                <li>Compare adjacent pairs <code>A[j]</code> and <code>A[j+1]</code> up to <code>n - i - 2</code>.</li>
+                <li>If out of order, swap using <code>temp</code> and mark <code>swapped = true</code>.</li>
+                <li>If zero swaps occurred, break early (Best Case <code>O(n)</code>).</li>
+              </ol>
+            </div>
+            <div class="media-frame">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Bubble-sort-example-300px.gif" alt="Bubble Sort animation" loading="lazy" />
+              <div class="media-caption">Wikimedia Commons animation — Largest elements bubble to the right</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card">
+            <span class="index-tag">Memory Trick &amp; Understand the Variables</span>
+            <div class="tip-box" style="margin-top:0;margin-bottom:12px;">
+              <strong>Memory Trick:</strong> <code>Compare -&gt; Swap -&gt; Move -&gt; Repeat</code><br/>
+              Outer loop = number of passes; Inner loop = compare adjacent elements; bound <code>n - i - 1</code> (or <code>n - i - 2</code> in inclusive pseudocode) skips the already-locked tail.
+            </div>
+            <table>
+              <thead><tr><th>Variable</th><th>Exact Role</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">i</td><td>Current pass index (counts how many largest elements are locked at the right end).</td></tr>
+                <tr><td class="mono">j</td><td>Inner scanner index moving left-to-right across the unsorted prefix.</td></tr>
+                <tr><td class="mono">arr[j]</td><td>Left element of the current adjacent pair being compared.</td></tr>
+                <tr><td class="mono">arr[j + 1]</td><td>Right neighbor compared against <code>arr[j]</code>; swapped if <code>arr[j] &gt; arr[j + 1]</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Test Yourself · Bubble Sort</span>
+            <p style="font-weight:500;margin-top:0;">1. What does Bubble Sort compare at each inner step?</p>
+            <button class="quiz-opt" data-q="b1" data-ok="true">Two adjacent elements (arr[j] and arr[j + 1])</button>
+            <button class="quiz-opt" data-q="b1" data-ok="false">The first and last elements of the array</button>
+
+            <p style="font-weight:500;margin-top:14px;">2. In ascending Bubble Sort, what happens when the first element &gt; the second?</p>
+            <button class="quiz-opt" data-q="b2" data-ok="true">We swap them (and set swapped = true)</button>
+            <button class="quiz-opt" data-q="b2" data-ok="false">We shift the entire prefix to the right</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04: SELECTION SORT -->
+      <section class="lesson-view" id="lesson-selection">
+        <div class="lesson-header">
+          <div class="trail">04 · Lecture 8 · Slides 23–30 · Selection Sort</div>
+          <h1>Selection Sort: Minimum Scans &amp; Minimal Swaps</h1>
+        </div>
+
+        <div class="grid-walkthrough">
+          <div class="card">
+            <div class="stepper-bar">
+              <span class="index-tag" style="margin-bottom:0;">Step-by-step (Slide 27 array: 29, 10, 14, 37, 13)</span>
+              <div class="step-dots" id="sel-dots"></div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn" id="sel-prev"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>
+                <button class="btn btn-primary" id="sel-next">Next <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+              </div>
+            </div>
+            <div class="tile-stage" id="sel-stage"></div>
+            <div id="sel-kind" class="kind-pill"></div>
+            <h3 id="sel-title" style="font-size:20px;margin-bottom:6px;"></h3>
+            <p id="sel-body" style="color:var(--ink-2);margin:0;"></p>
+            <div class="tip-box">
+              <strong>Selection vs. Bubble (Slide 30):</strong> Selection Sort does at most <strong>n - 1 swaps</strong> (great when memory writes like Flash/EEPROM are costly), but it is <strong>never adaptive</strong> (always O(n²) comparisons) and <strong>not stable</strong>.
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Reference · Slide 26 &amp; 27</span>
+            <div class="ref-tabs" data-group="sel-ref">
+              <button class="ref-tab active" data-pane="cpp">C++ Code</button>
+              <button class="ref-tab" data-pane="pseudo">Pseudocode</button>
+              <button class="ref-tab" data-pane="flow">Flowchart</button>
+              <button class="ref-tab" data-pane="steps">Steps</button>
+            </div>
+            <div class="ref-pane active" data-group="sel-ref" data-pane="cpp">
+              <div class="code-box" id="sel-code"></div>
+            </div>
+            <div class="ref-pane" data-group="sel-ref" data-pane="pseudo">
+              <div class="code-box"><div class="code-line"><span class="ln">1</span>SELECTION-SORT(A, n)</div><div class="code-line"><span class="ln">2</span>  for i &lt;- 0 to n - 2 do</div><div class="code-line"><span class="ln">3</span>    minIndex &lt;- i</div><div class="code-line"><span class="ln">4</span>    for j &lt;- i + 1 to n - 1 do</div><div class="code-line"><span class="ln">5</span>      if A[j] &lt; A[minIndex] then minIndex &lt;- j</div><div class="code-line"><span class="ln">6</span>    if minIndex != i then swap A[i], A[minIndex]</div><div class="code-line"><span class="ln">7</span>  end for</div></div>
+            </div>
+            <div class="ref-pane" data-group="sel-ref" data-pane="flow">
+              <div class="flow-box"><div class="mermaid">flowchart TD
+  S(["Start"]) --> O{"i &lt; n - 1?"}
+  O -- "No" --> E(["Sorted"])
+  O -- "Yes" --> M["minIndex = i"] --> I{"j &lt; n?"}
+  I -- "Yes" --> C{"A[j] &lt; A[minIndex]?"}
+  C -- "Yes" --> U["minIndex = j"] --> J["j++"] --> I
+  C -- "No" --> J
+  I -- "No" --> W{"minIndex != i?"}
+  W -- "Yes" --> SW["Swap A[i], A[minIndex]"] --> II["i++"] --> O
+  W -- "No" --> II</div></div>
+            </div>
+            <div class="ref-pane" data-group="sel-ref" data-pane="steps">
+              <ol class="steps-ol">
+                <li>Move unsorted boundary <code>i</code> from <code>0</code> to <code>n - 2</code>.</li>
+                <li>Assume <code>minIndex = i</code>.</li>
+                <li>Scan <code>j</code> from <code>i + 1</code> to <code>n - 1</code>; update <code>minIndex</code> when a smaller item is found.</li>
+                <li>If <code>minIndex != i</code>, swap <code>A[i]</code> and <code>A[minIndex]</code> once.</li>
+                <li>Repeat until all elements are locked in place (at most <code>n - 1</code> swaps).</li>
+              </ol>
+            </div>
+            <div class="media-frame">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Selection-Sort-Animation.gif" alt="Selection Sort animation" loading="lazy" />
+              <div class="media-caption">Wikimedia Commons animation — Scans unsorted region for minimum, swaps once</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card">
+            <span class="index-tag">Memory Trick, Variables &amp; Bubble vs. Selection</span>
+            <div class="tip-box" style="margin-top:0;margin-bottom:12px;">
+              <strong>Memory Trick:</strong> <code>Find Minimum -&gt; Swap -&gt; Move -&gt; Repeat</code>
+            </div>
+            <table style="margin-bottom:12px;">
+              <thead><tr><th>Variable</th><th>Exact Role</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">i</td><td>Target slot at the front of the unsorted region where the next minimum belongs.</td></tr>
+                <tr><td class="mono">minIndex</td><td>Stores the <em>index/position</em> of the smallest element found so far (not the value itself).</td></tr>
+                <tr><td class="mono">j</td><td>Scanner that inspects every remaining unsorted element from <code>i + 1</code> to <code>n - 1</code>.</td></tr>
+                <tr><td class="mono">swap</td><td>Executed at most once per pass after the inner loop finishes (<code>arr[i]</code> &harr; <code>arr[minIndex]</code>).</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <thead><tr><th>Aspect</th><th>Bubble Sort</th><th>Selection Sort</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Comparison</strong></td><td>Adjacent pairs (<code>j</code> vs <code>j+1</code>)</td><td>Searches unsorted tail for minimum</td></tr>
+                <tr><td><strong>When it swaps</strong></td><td>Immediately whenever a pair is wrong</td><td>Once per pass, after finding <code>minIndex</code></td></tr>
+                <tr><td><strong>What locks first</strong></td><td>Largest moves to the end (right)</td><td>Smallest moves to the start (left)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Test Yourself · Selection Sort</span>
+            <p style="font-weight:500;margin-top:0;">1. What does ascending Selection Sort search for in each pass?</p>
+            <button class="quiz-opt" data-q="s1" data-ok="true">The smallest element in the unsorted region</button>
+            <button class="quiz-opt" data-q="s1" data-ok="false">Any two adjacent elements out of order</button>
+
+            <p style="font-weight:500;margin-top:14px;">2. What is the exact purpose of <code>minIndex</code>?</p>
+            <button class="quiz-opt" data-q="s2" data-ok="true">Stores the index (position) of the smallest element, not the value itself</button>
+            <button class="quiz-opt" data-q="s2" data-ok="false">Counts how many swaps happened in the pass</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05: INSERTION SORT -->
+      <section class="lesson-view" id="lesson-insertion">
+        <div class="lesson-header">
+          <div class="trail">05 · Lecture 8 · Slides 31–37 · Insertion Sort</div>
+          <h1>Insertion Sort: Shifting Cards &amp; Hardware Speed</h1>
+        </div>
+
+        <div class="grid-walkthrough">
+          <div class="card">
+            <div class="stepper-bar">
+              <span class="index-tag" style="margin-bottom:0;">Step-by-step (Slide 35 array: 7, 3, 5, 2)</span>
+              <div class="step-dots" id="ins-dots"></div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn" id="ins-prev"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>
+                <button class="btn btn-primary" id="ins-next">Next <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+              </div>
+            </div>
+            <div class="tile-stage" id="ins-stage"></div>
+            <div id="ins-kind" class="kind-pill"></div>
+            <h3 id="ins-title" style="font-size:20px;margin-bottom:6px;"></h3>
+            <p id="ins-body" style="color:var(--ink-2);margin:0;"></p>
+            <div class="tip-box">
+              <strong>Rare Token (Real Engineering):</strong> Python &amp; Java's <strong>Timsort</strong> switches to Insertion Sort for small sub-arrays (<code>n &lt; 32</code>) because backward sequential shifts stay inside the CPU's L1 cache and achieve near-100% branch prediction.
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Reference · Slide 34 &amp; 35</span>
+            <div class="ref-tabs" data-group="ins-ref">
+              <button class="ref-tab active" data-pane="cpp">C++ Code</button>
+              <button class="ref-tab" data-pane="pseudo">Pseudocode</button>
+              <button class="ref-tab" data-pane="flow">Flowchart</button>
+              <button class="ref-tab" data-pane="steps">Steps</button>
+            </div>
+            <div class="ref-pane active" data-group="ins-ref" data-pane="cpp">
+              <div class="code-box" id="ins-code"></div>
+            </div>
+            <div class="ref-pane" data-group="ins-ref" data-pane="pseudo">
+              <div class="code-box"><div class="code-line"><span class="ln">1</span>InsertionSort(A[0 .. n-1])</div><div class="code-line"><span class="ln">2</span>  for i &lt;- 1 to n - 1 do</div><div class="code-line"><span class="ln">3</span>    key &lt;- A[i]; j &lt;- i - 1</div><div class="code-line"><span class="ln">4</span>    while j &gt;= 0 and A[j] &gt; key do</div><div class="code-line"><span class="ln">5</span>      A[j + 1] &lt;- A[j]</div><div class="code-line"><span class="ln">6</span>      j &lt;- j - 1</div><div class="code-line"><span class="ln">7</span>    A[j + 1] &lt;- key</div><div class="code-line"><span class="ln">8</span>  end for</div></div>
+            </div>
+            <div class="ref-pane" data-group="ins-ref" data-pane="flow">
+              <div class="flow-box"><div class="mermaid">flowchart TD
+  S(["Start"]) --> O{"i &lt; n?"}
+  O -- "No" --> E(["Sorted"])
+  O -- "Yes" --> P["key = A[i]; j = i - 1"] --> W{"j &gt;= 0 AND A[j] &gt; key?"}
+  W -- "Yes" --> SH["A[j+1] = A[j]; j--"] --> W
+  W -- "No" --> IN["A[j+1] = key; i++"] --> O</div></div>
+            </div>
+            <div class="ref-pane" data-group="ins-ref" data-pane="steps">
+              <ol class="steps-ol">
+                <li>Start at the second element (<code>i = 1</code>); index <code>0</code> is already sorted.</li>
+                <li>Lift <code>key = A[i]</code> and set <code>j = i - 1</code>.</li>
+                <li>While <code>j &gt;= 0</code> and <code>A[j] &gt; key</code>, shift <code>A[j]</code> right and decrement <code>j</code>.</li>
+                <li>Drop <code>key</code> into <code>A[j + 1]</code>.</li>
+                <li>Repeat until <code>i = n - 1</code>.</li>
+              </ol>
+            </div>
+            <div class="media-frame">
+              <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Insertion-sort-example-300px.gif" alt="Insertion Sort animation" loading="lazy" />
+              <div class="media-caption">Wikimedia Commons animation — Lifts key and shifts larger sorted elements right</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+          <div class="card">
+            <span class="index-tag">Memory Trick &amp; Understand the Variables</span>
+            <div class="tip-box" style="margin-top:0;margin-bottom:12px;">
+              <strong>Memory Trick:</strong> <code>Take -&gt; Compare -&gt; Shift -&gt; Insert -&gt; Repeat</code>
+            </div>
+            <table>
+              <thead><tr><th>Variable / Statement</th><th>Exact Role</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">i</td><td>Starts at <code>1</code> (second element); picks the next unsorted card to insert.</td></tr>
+                <tr><td class="mono">key</td><td>Holds <code>arr[i]</code> safely while larger sorted elements shift over its slot.</td></tr>
+                <tr><td class="mono">j</td><td>Walks backward from <code>i - 1</code> down to <code>0</code> through the sorted prefix.</td></tr>
+                <tr><td class="mono">arr[j + 1] = arr[j]</td><td>Shifts each element greater than <code>key</code> one slot to the right (1 write).</td></tr>
+                <tr><td class="mono">arr[j + 1] = key</td><td>Inserts <code>key</code> into the opened slot once the while loop stops.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Test Yourself · Insertion Sort</span>
+            <p style="font-weight:500;margin-top:0;">1. Where does Insertion Sort start its outer loop?</p>
+            <button class="quiz-opt" data-q="i1" data-ok="true">At the second element (index 1), since index 0 is already sorted</button>
+            <button class="quiz-opt" data-q="i1" data-ok="false">At index 0, comparing with index -1</button>
+
+            <p style="font-weight:500;margin-top:14px;">2. What is the purpose of <code>key</code>?</p>
+            <button class="quiz-opt" data-q="i2" data-ok="true">Stores the current element being inserted into the sorted prefix</button>
+            <button class="quiz-opt" data-q="i2" data-ok="false">Stores the maximum element of the whole array</button>
+
+            <p style="font-weight:500;margin-top:14px;">3. What happens to sorted elements that are greater than <code>key</code>?</p>
+            <button class="quiz-opt" data-q="i3" data-ok="true">They shift one position to the right</button>
+            <button class="quiz-opt" data-q="i3" data-ok="false">They are swapped with the end of the array</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06: QUICK SORT & INTERACTIVE MERGE SORT STEPPER -->
+      <section class="lesson-view" id="lesson-quicksort">
+        <div class="lesson-header">
+          <div class="trail">06 · Algo Lab Bonus &amp; PS7 Part II Q1</div>
+          <h1>Quick Sort Partition &amp; Merge Sort Divide-and-Conquer</h1>
+        </div>
+
+        <div class="card card-gap">
+          <div class="stepper-bar">
+            <span class="index-tag" style="margin-bottom:0;">Quick Sort Partition Walkthrough</span>
+            <div class="step-dots" id="qs-dots"></div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" id="qs-prev"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Prev</button>
+              <button class="btn btn-primary" id="qs-next">Next <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+            </div>
+          </div>
+          <div class="tile-stage" id="qs-stage"></div>
+          <div id="qs-kind" class="kind-pill"></div>
+          <h3 id="qs-title" style="font-size:20px;margin-bottom:6px;"></h3>
+          <p id="qs-body" style="color:var(--ink-2);margin:0;"></p>
+        </div>
+
+        <!-- P0 #4: 6-Stage Interactive Merge Sort Stepper -->
+        <div class="card">
+          <div class="stepper-bar">
+            <span class="index-tag" style="margin-bottom:0;">PS7 Part II Q1 · Interactive Merge Sort on [10, 1, 23, 50, 4, 9, -4]</span>
+            <div class="step-dots" id="ms-dots"></div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" id="ms-prev"><i data-lucide="arrow-left" style="width:16px;height:16px"></i> Prev</button>
+              <button class="btn btn-primary" id="ms-next">Next <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+            </div>
+          </div>
+          <div class="merge-stage" id="ms-stage"></div>
+          <div id="ms-kind" class="kind-pill"></div>
+          <h3 id="ms-title" style="font-size:20px;margin-bottom:6px;"></h3>
+          <p id="ms-body" style="color:var(--ink-2);margin:0;"></p>
+        </div>
+      </section>
+
+      <!-- 07: PS7 FULL INTERACTIVE SANDBOX (P0 #1 UPGRADE) -->
+      <section class="lesson-view" id="lesson-ps7">
+        <div class="lesson-header">
+          <div class="trail">07 · CIE 205 Problem Set 7 · Live Interactive Verifier</div>
+          <h1>PS7 Lab: Ascending, Descending &amp; Right-Sorted</h1>
+        </div>
+
+        <div class="card">
+          <!-- Presets & Custom Array Row -->
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;">
+            <span style="font-size:12px;color:var(--ink-3);font-weight:500;">Presets:</span>
+            <button class="btn btn-sm btn-active ps7-preset" data-arr="53,86,30,99,15,76,45,64,21,92">PS7 Sheet</button>
+            <button class="btn btn-sm ps7-preset" data-arr="2,3,4,5,6,7,1">Turtle Trap</button>
+            <button class="btn btn-sm ps7-preset" data-arr="5,3,8,4,2">Lec Bubble</button>
+            <button class="btn btn-sm ps7-preset" data-arr="29,10,14,37,13">Lec Selection</button>
+            <button class="btn btn-sm ps7-preset" data-arr="7,3,5,2">Lec Insertion</button>
+            <button class="btn btn-sm ps7-preset" data-arr="90,80,70,60,50,40,30,20,10">Reverse</button>
+            <button class="btn btn-sm ps7-preset" data-arr="10,20,30,40,50,60,70,80,90">Sorted</button>
+            <input type="text" id="ps7-custom" value="53, 86, 30, 99, 15, 76, 45, 64, 21, 92" aria-label="Custom array" style="width:220px;height:30px;font-family:'JetBrains Mono',monospace;font-size:12px;" />
+            <button class="btn btn-sm" id="ps7-apply">Apply</button>
+          </div>
+
+          <!-- Algorithm & Transport Row -->
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+            <select id="ps7-algo" aria-label="Algorithm">
+              <option value="insertion">Insertion Sort</option>
+              <option value="bubble">Bubble Sort</option>
+              <option value="selection">Selection Sort</option>
+            </select>
+            <select id="ps7-order" aria-label="Order">
+              <option value="asc">Ascending (Q1, Q3, Q5)</option>
+              <option value="desc">Descending (Q2)</option>
+            </select>
+            <select id="ps7-side" aria-label="Sorted Side">
+              <option value="left">Sorted part on LEFT (Q1, Q2)</option>
+              <option value="right">Sorted part on RIGHT (Q3, Q5)</option>
+            </select>
+            <label id="ps7-flag-wrap" style="display:none;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);cursor:pointer;">
+              <input type="checkbox" id="ps7-early" checked /> <code>swapped</code> early-exit
+            </label>
+            <button class="btn btn-primary" id="ps7-play"><i data-lucide="play" style="width:15px;height:15px"></i> <span id="ps7-play-txt">Play</span></button>
+            <button class="btn" id="ps7-prev" aria-label="Previous step"><i data-lucide="step-back" style="width:15px;height:15px"></i> Prev</button>
+            <button class="btn" id="ps7-step" aria-label="Next step"><i data-lucide="step-forward" style="width:15px;height:15px"></i> Next</button>
+            <button class="btn" id="ps7-reset"><i data-lucide="rotate-ccw" style="width:15px;height:15px"></i> Reset</button>
+          </div>
+
+          <!-- Bret Victor Timeline Scrubber + Speed Slider -->
+          <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:12px;font-size:12.5px;color:var(--ink-2);">
+            <div style="flex:1;min-width:220px;display:flex;align-items:center;gap:8px;">
+              <span class="mono" id="ps7-step-lbl">Step 0 / 0</span>
+              <input type="range" id="ps7-scrub" min="0" max="0" value="0" style="flex:1;" aria-label="Timeline scrubber" />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>Speed:</span>
+              <input type="range" id="ps7-speed" min="40" max="500" value="180" style="width:100px;" aria-label="Playback speed" />
+              <span class="mono" id="ps7-speed-lbl">180ms</span>
+            </div>
+          </div>
+
+          <!-- Telemetry Counters -->
+          <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin-bottom:10px;">
+            <span>Comparisons: <strong class="mono" id="ps7-cmp">0</strong></span>
+            <span>Swaps/Shifts: <strong class="mono" id="ps7-swp">0</strong></span>
+            <span>Memory Writes: <strong class="mono" id="ps7-writes">0</strong></span>
+            <span>Status: <strong class="mono" id="ps7-msg">Ready</strong></span>
+          </div>
+
+          <!-- Live C++ Registers & Condition Strip -->
+          <div class="reg-strip" id="ps7-regs">
+            <span class="reg-pill">i = —</span>
+            <span class="reg-pill">j = —</span>
+            <span class="reg-cond">Ready to step</span>
+          </div>
+
+          <!-- GPU ScaleY Bars Stage with Pinned Pointers -->
+          <div class="bars-stage" id="ps7-bars"></div>
+
+          <div class="grid-2" style="margin-bottom:0;">
+            <div>
+              <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Pass-by-Pass Array Snapshots (Green = Sorted Partition)</div>
+              <div style="max-height:280px;overflow-y:auto;border:1px solid var(--hairline);border-radius:8px;">
+                <table>
+                  <thead><tr><th style="width:76px;">Pass</th><th>Array after pass</th></tr></thead>
+                  <tbody id="ps7-passes"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:13px;font-weight:500;" id="ps7-code-label">Live C++ Code (Synced to Order &amp; Side)</span>
+                <button class="btn btn-sm" id="ps7-copy"><i data-lucide="copy" style="width:13px;height:13px"></i> Copy C++</button>
+              </div>
+              <div class="code-box" id="ps7-code"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08: WHICH ONE TO CHOOSE & GRADED SPOT-THE-BUG QUIZ -->
+      <section class="lesson-view" id="lesson-mistakes">
+        <div class="lesson-header">
+          <div class="trail">08 · Lecture Slides 40–42 &amp; PS7 Part II Q2</div>
+          <h1>Which Algorithm to Choose &amp; Spot-the-Bug Quiz</h1>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="index-tag">Interactive Scenario Quiz (PS7 Part II Q2)</span>
+            <p style="font-weight:500;margin-top:0;">1. The array is nearly sorted. Which elementary sort is best?</p>
+            <button class="quiz-opt" data-q="1" data-ok="true">Insertion Sort (Adaptive O(n) with tiny constant factor)</button>
+            <button class="quiz-opt" data-q="1" data-ok="false">Selection Sort</button>
+
+            <p style="font-weight:500;margin-top:16px;">2. You need only the 5 largest elements without sorting the whole array.</p>
+            <button class="quiz-opt" data-q="2" data-ok="true">Selection Sort (or Bubble) stopped after 5 passes — O(5n) = O(n)</button>
+            <button class="quiz-opt" data-q="2" data-ok="false">Insertion Sort stopped after 5 passes</button>
+
+            <p style="font-weight:500;margin-top:16px;">3. Sort tasks by priority, keeping equal-priority tasks in arrival order.</p>
+            <button class="quiz-opt" data-q="3" data-ok="true">Any Stable sort (Insertion, Bubble, or Merge Sort)</button>
+            <button class="quiz-opt" data-q="3" data-ok="false">Selection Sort or standard Quick Sort</button>
+
+            <p style="font-weight:500;margin-top:16px;">4. Writing to Flash/EEPROM memory is 100× slower than reading.</p>
+            <button class="quiz-opt" data-q="4" data-ok="true">Selection Sort (at most n - 1 swaps total)</button>
+            <button class="quiz-opt" data-q="4" data-ok="false">Bubble Sort (up to n(n-1)/2 swaps)</button>
+          </div>
+
+          <div class="card">
+            <div class="stepper-bar" style="margin-bottom:12px;">
+              <span class="index-tag" style="margin-bottom:0;">Graded "Spot the Bug!" Quiz · Slide 42</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="kind-pill" id="bug-score" style="margin-bottom:0;">Score: 0 / 5</span>
+                <button class="btn btn-sm" id="bug-reset">Reset</button>
+              </div>
+            </div>
+            <div id="mistakes-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09: RARE TOKENS, MASTER MATRIX & COMPLEXITY GROWTH CHART -->
+      <section class="lesson-view" id="lesson-rare">
+        <div class="lesson-header">
+          <div class="trail">09 · Slides 21, 38 &amp; 40 · Engineering Deep Dive</div>
+          <h1>Master Matrix, Growth Chart &amp; 5 Rare Tokens</h1>
+        </div>
+
+        <!-- Quick Revision Memory Trick Table -->
+        <div class="card card-gap">
+          <span class="index-tag">Quick Revision · Memory Trick Table</span>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Memory Trick</th>
+                  <th>Core Action</th>
+                  <th>What Happens Each Pass</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bubble Sort</strong></td>
+                  <td class="mono">Compare -&gt; Swap -&gt; Move -&gt; Repeat</td>
+                  <td>Compare &amp; Swap adjacent pairs</td>
+                  <td>Largest unsorted element moves to the end</td>
+                </tr>
+                <tr>
+                  <td><strong>Selection Sort</strong></td>
+                  <td class="mono">Find Minimum -&gt; Swap -&gt; Move -&gt; Repeat</td>
+                  <td>Find Minimum &amp; Swap once</td>
+                  <td>Smallest unsorted element moves to the beginning</td>
+                </tr>
+                <tr>
+                  <td><strong>Insertion Sort</strong></td>
+                  <td class="mono">Take -&gt; Compare -&gt; Shift -&gt; Insert -&gt; Repeat</td>
+                  <td>Take, Shift &amp; Insert</td>
+                  <td>Inserts each element into its correct position in the sorted prefix</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tip-box">
+            <strong>Exam Study Tip:</strong> Practice writing the <strong>Pseudocode from memory first</strong> before translating it into C++. Once the loop bounds and invariant are locked in your head, the C++ syntax becomes effortless.
+          </div>
+        </div>
+
+        <!-- Master Comparison Matrix -->
+        <div class="card card-gap">
+          <span class="index-tag">Master Comparison Matrix · Slides 38 &amp; 40</span>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Best</th>
+                  <th>Average</th>
+                  <th>Worst</th>
+                  <th>Space</th>
+                  <th>Stable?</th>
+                  <th>Adaptive?</th>
+                  <th>Writes / Inversion</th>
+                  <th>Real-World Niche</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Bubble Sort</strong></td>
+                  <td class="mono">O(n)*</td>
+                  <td class="mono">O(n²)</td>
+                  <td class="mono">O(n²)</td>
+                  <td class="mono">O(1)</td>
+                  <td>Yes</td>
+                  <td>Yes*</td>
+                  <td class="mono">3 writes / swap</td>
+                  <td>Teaching &amp; already-sorted check (*with <code>swapped</code> flag)</td>
+                </tr>
+                <tr>
+                  <td><strong>Selection Sort</strong></td>
+                  <td class="mono">O(n²)</td>
+                  <td class="mono">O(n²)</td>
+                  <td class="mono">O(n²)</td>
+                  <td class="mono">O(1)</td>
+                  <td>No</td>
+                  <td>No</td>
+                  <td class="mono">&le; n-1 swaps total</td>
+                  <td>Expensive writes (Flash / EEPROM / huge structs)</td>
+                </tr>
+                <tr>
+                  <td><strong>Insertion Sort</strong></td>
+                  <td class="mono">O(n)</td>
+                  <td class="mono">O(n²)</td>
+                  <td class="mono">O(n²)</td>
+                  <td class="mono">O(1)</td>
+                  <td>Yes</td>
+                  <td>Yes</td>
+                  <td class="mono">1 write / shift</td>
+                  <td>Small (<code>n &le; 32</code>) &amp; nearly sorted arrays (Timsort / Introsort)</td>
+                </tr>
+                <tr>
+                  <td><strong>Merge Sort</strong></td>
+                  <td class="mono">O(n log n)</td>
+                  <td class="mono">O(n log n)</td>
+                  <td class="mono">O(n log n)</td>
+                  <td class="mono">O(n)</td>
+                  <td>Yes</td>
+                  <td>No</td>
+                  <td class="mono">O(n log n) copies</td>
+                  <td>Large datasets needing guaranteed worst-case + stability</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Complexity Growth Chart + Owen Astrachan Empirical Plot -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="stepper-bar">
+              <span class="index-tag" style="margin-bottom:0;">Complexity Growth Chart · Slide 21 (n = 10..5000)</span>
+              <div style="display:flex;gap:4px;">
+                <button class="btn btn-sm btn-active" id="scale-linear">Linear</button>
+                <button class="btn btn-sm" id="scale-log">Log10</button>
+              </div>
+            </div>
+            <div id="growth-chart" style="background:var(--raised);border:1px solid var(--hairline);border-radius:8px;padding:12px;"></div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-family:'JetBrains Mono',monospace;">
+              <span style="color:var(--bad);">— O(n²): 25,000,000 ops at n=5000</span>
+              <span style="color:var(--info);">— O(n log n): ~61,439 ops</span>
+              <span style="color:var(--good);">— O(n): 5,000 ops</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Empirical Reality · Astrachan (SIGCSE 2003) &amp; Knuth</span>
+            <div class="media-frame" style="margin-top:0;">
+              <img src="https://users.cs.duke.edu/~ola/bubble/bubbleplot.jpg" alt="Owen Astrachan SIGCSE 2003 Bubble Sort vs Insertion vs Selection empirical benchmark" loading="lazy" />
+              <div class="media-caption">Empirical plot: Owen Astrachan, <a href="https://users.cs.duke.edu/~ola/bubble/bubble.pdf" target="_blank" rel="noopener">Bubble Sort: An Archaeological Algorithmic Analysis (SIGCSE 2003)</a></div>
+            </div>
+            <div class="tip-box">
+              <strong>Donald Knuth (TAOCP Vol. 3, p. 111):</strong> <em>"In short, the bubble sort seems to have nothing to recommend it, except a catchy name and the fact that it leads to some interesting theoretical problems."</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Primary-Sourced Rare Tokens -->
+        <div class="card">
+          <span class="index-tag">5 Primary-Sourced Rare Tokens (Production Systems)</span>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="rare-token-card">
+              <h3>1. GCC <code>libstdc++</code> Unguarded Insertion (<code>_S_threshold = 16</code>)</h3>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-2);"><code>std::sort</code> stops Quicksort/Introsort at partitions of size 16, then runs one final Insertion Sort pass. For all partitions after the first, the minimum element is already at index 0, so GCC drops the <code>j &gt;= 0</code> bounds check entirely inside the hot loop.</p>
+              <div class="rare-token-src">Source: GNU libstdc++ bits/stl_algo.h (__final_insertion_sort)</div>
+            </div>
+            <div class="rare-token-card">
+              <h3>2. Timsort's Binary Insertion Tradeoff</h3>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Python's Timsort uses Binary Insertion Sort to extend short runs, cutting comparisons to <code>O(n log n)</code> — but on already-sorted data, standard linear Insertion Sort does only <code>n - 1</code> comparisons while binary search does <code>O(n log n)</code>. Timsort avoids this by detecting natural runs first!</p>
+              <div class="rare-token-src">Source: Tim Peters, CPython Objects/listsort.txt</div>
+            </div>
+            <div class="rare-token-card">
+              <h3>3. Rabbits vs. Turtles &amp; the 3× Write Penalty</h3>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-2);">In standard right-bubbling Bubble Sort, large items ("rabbits") jump right in 1 pass, but a tiny item at the end ("turtle", like <code>1</code> in <code>[2,3,4,5,6,7,1]</code>) moves left only 1 slot per pass, forcing <code>O(n²)</code>. Worse, each Bubble swap costs 3 writes vs. 1 write for an Insertion shift.</p>
+              <div class="rare-token-src">Source: Knuth TAOCP Vol. 3 &amp; Try the "Turtle Trap" preset in Lesson 07</div>
+            </div>
+            <div class="rare-token-card">
+              <h3>4. Selection Sort's Flash / EEPROM Niche</h3>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Although Selection Sort is non-adaptive and unstable, its <code>&le; n - 1</code> swap bound makes it optimal when write operations wear out hardware (EEPROM / NOR Flash) or when swapping massive multi-kilobyte records in-place.</p>
+              <div class="rare-token-src">Source: CIE 205 Lecture 8 Slide 30 &amp; Embedded Systems Practice</div>
+            </div>
+            <div class="rare-token-card">
+              <h3>5. The PS7 Left / Right Invariant Mirror</h3>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-2);">Flipping a sort from Left-Sorted to Right-Sorted mirrors three things simultaneously: loop direction (<code>0..n-2</code> &harr; <code>n-2..0</code>), extremum target (<code>min</code> &harr; <code>max</code>), and shift direction (<code>j+1 = j</code> &harr; <code>j-1 = j</code>) — yet the total inversion count (23 on PS7) never changes!</p>
+              <div class="rare-token-src">Source: CIE 205 Problem Set 7 (Q1, Q3, Q5)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>CIE 205 · Sorting I Interactive Lab · Made with love for Malak</span>
+        <span>Unslop Warm Light / Algo Lab Dark · Static Cloudflare Pages Ready</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    if (window.mermaid) {
+      mermaid.initialize({ startOnLoad: false, theme: 'neutral' });
+    }
+
+    // Lightweight C++ Syntax Highlighter (Warm restrained CSS-var tokens, no neon purple)
+    function highlightCpp(line) {
+      let s = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const cmtIdx = s.indexOf('//');
+      let codePart = cmtIdx >= 0 ? s.slice(0, cmtIdx) : s;
+      const cmtPart = cmtIdx >= 0 ? `<span class="syn-cmt">${s.slice(cmtIdx)}</span>` : '';
+      codePart = codePart
+        .replace(/\b(for|while|if|else|break|return|true|false)\b/g, '<span class="syn-kw">$1</span>')
+        .replace(/\b(void|int|bool|const)\b/g, '<span class="syn-type">$1</span>')
+        .replace(/\b(\d+)\b/g, '<span class="syn-num">$1</span>')
+        .replace(/\b(swap|bubbleSort\w*|selectionSort\w*|insertionSort\w*)\b(?=\()/g, '<span class="syn-fn">$1</span>');
+      return codePart + cmtPart;
+    }
+
+    function renderCode(elId, lines, hlLines = []) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = lines.map((txt, idx) => {
+        const num = idx + 1;
+        const cls = hlLines.includes(num) ? 'code-line hl' : 'code-line';
+        return `<div class="${cls}"><span class="ln">${num}</span>${highlightCpp(txt)}</div>`;
+      }).join('');
+    }
+
+    // Reference sub-tabs (C++ / Pseudocode / Flowchart / Steps)
+    document.querySelectorAll('.ref-tabs').forEach(bar => {
+      const grp = bar.dataset.group;
+      bar.querySelectorAll('.ref-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const pane = tab.dataset.pane;
+          bar.querySelectorAll('.ref-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          document.querySelectorAll(`.ref-pane[data-group="${grp}"]`).forEach(p => {
+            p.classList.toggle('active', p.dataset.pane === pane);
+          });
+          if (pane === 'flow' && window.mermaid) {
+            const target = document.querySelector(`.ref-pane[data-group="${grp}"][data-pane="flow"] .mermaid`);
+            if (target && !target.dataset.rendered) {
+              mermaid.run({ nodes: [target] });
+              target.dataset.rendered = '1';
+            }
+          }
+        });
+      });
+    });
+
+    // Theme toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    });
+
+    // Sidebar navigation & progress tracking
+    const TOTAL_LESSONS = 9;
+    const visited = new Set(['intro']);
+    let currentLesson = 'intro';
+    const navButtons = document.querySelectorAll('.nav-item');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.lesson;
+        currentLesson = id;
+        visited.add(id);
+        navButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.lesson-view').forEach(v => v.classList.remove('active'));
+        document.getElementById('lesson-' + id).classList.add('active');
+        document.getElementById('prog-text').textContent = `${visited.size} / ${TOTAL_LESSONS}`;
+        document.getElementById('prog-fill').style.transform = `scaleX(${visited.size / TOTAL_LESSONS})`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // =========================================================================
+    // LESSON 01: LINEAR VS BINARY SEARCH RACE + SYMBOLS CHEAT STRIP
+    // =========================================================================
+    const RACE_UNSORTED = [42, 15, 91, 8, 23, 64, 37, 10];
+    const RACE_SORTED = [8, 10, 15, 23, 37, 42, 64, 91];
+    const RACE_TARGETS = [23, 10, 91, 8, 64, 37];
+
+    function runSearchRace(target) {
+      document.querySelectorAll('#race-targets .btn').forEach(b => {
+        b.classList.toggle('btn-active', Number(b.dataset.t) === target);
+      });
+      // Linear
+      const linVisited = [];
+      let linFound = -1;
+      for (let i = 0; i < RACE_UNSORTED.length; i++) {
+        linVisited.push(i);
+        if (RACE_UNSORTED[i] === target) { linFound = i; break; }
+      }
+      document.getElementById('lin-count').textContent = `${linVisited.length} checks`;
+      document.getElementById('lin-row').innerHTML = RACE_UNSORTED.map((v, i) => {
+        const cls = i === linFound ? 'race-box found' : linVisited.includes(i) ? 'race-box visited' : 'race-box';
+        return `<div class="${cls}">${v}<span>[${i}]</span></div>`;
+      }).join('');
+      document.getElementById('lin-path').textContent = 'Probed: ' + linVisited.map(i => `arr[${i}]=${RACE_UNSORTED[i]}`).join(' -> ');
+
+      // Binary
+      let lo = 0, hi = RACE_SORTED.length - 1;
+      const binVisited = [];
+      let binFound = -1;
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        binVisited.push(mid);
+        if (RACE_SORTED[mid] === target) { binFound = mid; break; }
+        if (RACE_SORTED[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+      }
+      document.getElementById('bin-count').textContent = `${binVisited.length} checks`;
+      document.getElementById('bin-row').innerHTML = RACE_SORTED.map((v, i) => {
+        const cls = i === binFound ? 'race-box found' : binVisited.includes(i) ? 'race-box visited' : 'race-box discarded';
+        return `<div class="${cls}">${v}<span>[${i}]</span></div>`;
+      }).join('');
+      document.getElementById('bin-path').textContent = 'Mid probes: ' + binVisited.map(i => `mid=${i}(${RACE_SORTED[i]})`).join(' -> ');
+    }
+
+    const raceTargetsEl = document.getElementById('race-targets');
+    RACE_TARGETS.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'btn btn-sm';
+      b.dataset.t = t;
+      b.textContent = t;
+      b.addEventListener('click', () => runSearchRace(t));
+      raceTargetsEl.appendChild(b);
+    });
+    runSearchRace(23);
+
+    const SYMBOLS = [
+      { sym: 'arr[j]', desc: '<strong>Element at index j:</strong> Reads or writes the value stored in slot <code>j</code> of the array (0-indexed in C++).' },
+      { sym: 'i', desc: '<strong>Outer loop counter:</strong> Tracks the current pass number and marks the boundary between the sorted and unsorted partitions.' },
+      { sym: 'j', desc: '<strong>Inner loop scanner:</strong> Sweeps through the unsorted region (Bubble/Selection) or walks backward through the sorted prefix (Insertion).' },
+      { sym: 'n - 1 - i', desc: '<strong>Shrinking Bubble bound:</strong> Skips the last <code>i</code> elements already locked in their final sorted spots, cutting wasted comparisons in half.' },
+      { sym: 'key', desc: '<strong>Insertion Sort card in hand:</strong> Temporarily holds <code>arr[i]</code> while larger sorted elements shift right to open a gap.' },
+      { sym: 'minIdx', desc: '<strong>Selection Sort bookmark:</strong> Stores the <em>index</em> (not the value!) of the smallest unsorted element found so far.' },
+      { sym: 'swapped', desc: '<strong>Bubble Sort early-exit flag:</strong> Set to <code>false</code> each pass. If it stays <code>false</code>, zero inversions exist and the loop breaks in <code>O(n)</code>.' },
+      { sym: 'temp', desc: '<strong>3-line swap buffer:</strong> Saves <code>arr[a]</code> before overwriting it so no value is lost during a swap (costs 3 writes total).' },
+      { sym: 'swap', desc: '<strong>Full exchange (3 writes):</strong> Exchanges two positions using <code>temp</code>. Bubble does <code>O(n²)</code> swaps; Selection does at most <code>n - 1</code>.' },
+      { sym: 'shift', desc: '<strong>Half-swap (1 write):</strong> Moves one element one slot over (<code>arr[j+1] = arr[j]</code>) in Insertion Sort — 3× fewer writes than swapping.' },
+      { sym: 'O(n²)', desc: '<strong>Quadratic upper bound:</strong> Doubling input size <code>n</code> multiplies runtime by 4×. Typical worst case for Bubble, Selection, and Insertion.' },
+      { sym: 'Ω(n log n)', desc: '<strong>Comparison lower bound:</strong> Mathematically proven fastest worst-case time for any comparison-based sort (achieved by Merge Sort).' }
+    ];
+    const symStripEl = document.getElementById('sym-strip');
+    const symDetailEl = document.getElementById('sym-detail');
+    function selectSym(idx) {
+      symStripEl.querySelectorAll('.sym-pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+      symDetailEl.innerHTML = SYMBOLS[idx].desc;
+    }
+    SYMBOLS.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.className = 'sym-pill';
+      b.textContent = s.sym;
+      b.addEventListener('click', () => selectSym(i));
+      symStripEl.appendChild(b);
+    });
+    selectSym(0);
+
+    // =========================================================================
+    // LESSON 02: ADAPTIVITY SIMULATOR
+    // =========================================================================
+    const ADAPT_DATA = {
+      sorted: { arr: [1, 2, 3, 4, 5, 6, 7, 8, 9], insC: 8, insS: 0, selC: 36, selS: 0 },
+      partial: { arr: [1, 2, 4, 3, 5, 6, 8, 7, 9], insC: 10, insS: 2, selC: 36, selS: 2 },
+      reverse: { arr: [9, 8, 7, 6, 5, 4, 3, 2, 1], insC: 36, insS: 36, selC: 36, selS: 4 }
+    };
+    function renderAdapt(mode) {
+      document.querySelectorAll('#adapt-btns .btn').forEach(b => b.classList.toggle('btn-active', b.dataset.mode === mode));
+      const d = ADAPT_DATA[mode];
+      document.getElementById('adapt-arr').textContent = `Input (n=9): [${d.arr.join(', ')}]`;
+      document.getElementById('adapt-tbody').innerHTML = `
+        <tr><td><strong>Insertion Sort</strong></td><td class="mono">${d.insC}</td><td class="mono">${d.insS} shifts</td><td style="color:var(--good);font-weight:500;">Yes (O(n) best)</td></tr>
+        <tr><td><strong>Selection Sort</strong></td><td class="mono">${d.selC}</td><td class="mono">${d.selS} swaps</td><td style="color:var(--bad);font-weight:500;">No (always n(n-1)/2)</td></tr>
+      `;
+    }
+    document.querySelectorAll('#adapt-btns .btn').forEach(b => b.addEventListener('click', () => renderAdapt(b.dataset.mode)));
+    renderAdapt('sorted');
+
+    // =========================================================================
+    // GENERIC TILE STEPPER FACTORY (Lessons 02, 03, 04, 05, 06)
+    // =========================================================================
+    const steppers = {};
+    function createStepper(key, steps, codeElId, codeLines) {
+      let idx = 0;
+      const dotsEl = document.getElementById(key + '-dots');
+      const stageEl = document.getElementById(key + '-stage');
+      const kindEl = document.getElementById(key + '-kind');
+      const titleEl = document.getElementById(key + '-title');
+      const bodyEl = document.getElementById(key + '-body');
+
+      function render() {
+        const s = steps[idx];
+        dotsEl.innerHTML = steps.map((_, i) =>
+          `<button class="step-dot ${i === idx ? 'active' : i < idx ? 'done' : ''}" data-i="${i}" aria-label="Step ${i+1}"></button>`
+        ).join('');
+        dotsEl.querySelectorAll('.step-dot').forEach(d => {
+          d.addEventListener('click', () => { idx = Number(d.dataset.i); render(); });
+        });
+
+        const rowHtml = s.arr.map((val, i) => {
+          let cls = 'tile';
+          if (s.sorted && s.sorted.includes(i)) cls += ' sorted';
+          else if (s.swap && s.swap.includes(i)) cls += ' swap';
+          else if (s.compare && s.compare.includes(i)) cls += ' compare';
+          else if (s.pivot === i) cls += ' pivot';
+          const ptr = s.ptrs && s.ptrs[i] ? `<span class="tile-pointer">${s.ptrs[i]}</span>` : '';
+          return `<div class="${cls}">${ptr}<span class="tile-val">${val}</span><span class="tile-idx">[${i}]</span></div>`;
+        }).join('');
+
+        stageEl.innerHTML = `<div class="tile-row">${rowHtml}</div><div class="stage-note">${s.note || ''}</div>`;
+        kindEl.textContent = `${s.kind} · Step ${idx + 1} of ${steps.length}`;
+        titleEl.textContent = s.title;
+        bodyEl.innerHTML = s.body;
+        if (codeElId && codeLines) renderCode(codeElId, codeLines, s.hl || []);
+      }
+
+      document.getElementById(key + '-prev').addEventListener('click', () => { if (idx > 0) { idx--; render(); } });
+      document.getElementById(key + '-next').addEventListener('click', () => { if (idx < steps.length - 1) { idx++; render(); } });
+      steppers[key] = { next: () => { if (idx < steps.length - 1) { idx++; render(); } }, prev: () => { if (idx > 0) { idx--; render(); } } };
+      render();
+    }
+
+    // 1. Stability Walkthrough
+    createStepper('stab', [
+      { kind: 'Problem', title: 'When two keys are equal', arr: ['3a', '1', '3b', '2'], compare: [0, 2], ptrs: { 0: 'first', 2: 'second' }, note: '3a arrived before 3b', body: 'Two cards have value <strong>3</strong>: <code>3a</code> and <code>3b</code>. A stable sort must keep <code>3a</code> in front of <code>3b</code> after sorting.' },
+      { kind: 'Unstable · Selection Sort', title: 'Long-range swap jumps the queue', arr: ['1', '3a', '3b', '2'], swap: [0, 1], note: 'Pass 1: min is 1 -> swap with 3a', body: 'Selection Sort finds the smallest item (1) and swaps it with <code>3a</code>.' },
+      { kind: 'Unstable · Selection Sort', title: '3a leaps right over 3b', arr: ['1', '2', '3b', '3a'], swap: [1, 3], ptrs: { 2: 'now first!', 3: 'jumped!' }, note: 'Pass 2: min is 2 -> swaps with 3a, reversing 3a and 3b', body: 'The array is sorted, but <code>3b</code> is now before <code>3a</code>. Because a long swap jumped over an equal key, Selection Sort is <strong>unstable</strong>.' },
+      { kind: 'Stable · Insertion Sort', title: 'Insertion never passes an equal key', arr: ['1', '2', '3a', '3b'], sorted: [0, 1, 2, 3], ptrs: { 2: 'first', 3: 'second' }, note: 'Condition arr[j] > key stops before 3a', body: 'Insertion Sort only shifts elements strictly <em>greater</em> than <code>key</code> (<code>&gt;</code>, never <code>&gt;=</code>), so <code>3a</code> always stays before <code>3b</code>.' }
+    ]);
+
+    // 2. Bubble Sort Walkthrough
+    const BUBBLE_CODE = [
+      'void bubbleSort(int arr[], int n) {',
+      '  for (int i = 0; i < n - 1; i++) {',
+      '    bool swapped = false;',
+      '    for (int j = 0; j < n - i - 1; j++) {',
+      '      if (arr[j] > arr[j + 1]) {',
+      '        int temp = arr[j];',
+      '        arr[j] = arr[j + 1];',
+      '        arr[j + 1] = temp;',
+      '        swapped = true;',
+      '      }',
+      '    }',
+      '    if (!swapped) break;',
+      '  }',
+      '}'
+    ];
+    createStepper('bubble', [
+      { kind: 'Idea', title: 'Compare neighbors, bubble max right', arr: [5, 3, 8, 4, 2], compare: [0, 1], hl: [4, 5], note: 'j=0: 5 > 3 -> swap', body: 'Start at the left and compare adjacent pairs. Since <code>5 &gt; 3</code>, swap them using <code>temp</code>.' },
+      { kind: 'Pass 0', title: '8 bubbles all the way to the end', arr: [3, 5, 4, 2, 8], sorted: [4], ptrs: { 4: 'locked' }, hl: [2, 4], note: 'After pass i=0, index n-1 holds the maximum (8)', body: 'After one full pass, the largest element (<code>8</code>) is guaranteed to be in its final position at the end.' },
+      { kind: 'Optimization', title: 'Shrink the inner loop (n - i - 1)', arr: [3, 4, 2, 5, 8], sorted: [3, 4], ptrs: { 3: 'locked' }, hl: [4], note: 'Pass i=1 only checks indices 0..2', body: 'We never re-check the locked tail. That is why the inner loop bound is <code>j &lt; n - i - 1</code>.' },
+      { kind: 'Early Exit', title: 'Stop immediately if no swaps happen', arr: [2, 3, 4, 5, 8], sorted: [0, 1, 2, 3, 4], hl: [3, 12], note: 'swapped == false -> break! Best case O(n)', body: 'If a pass completes with zero swaps, the array is already sorted. <code>if (!swapped) break;</code> gives <strong>O(n)</strong> best case.' }
+    ], 'bubble-code', BUBBLE_CODE);
+
+    // 3. Selection Sort Walkthrough
+    const SEL_CODE = [
+      'void selectionSort(int arr[], int n) {',
+      '  for (int i = 0; i < n - 1; i++) {',
+      '    int minIndex = i;',
+      '    for (int j = i + 1; j < n; j++) {',
+      '      if (arr[j] < arr[minIndex])',
+      '        minIndex = j;',
+      '    }',
+      '    if (minIndex != i) {',
+      '      int temp = arr[i];',
+      '      arr[i] = arr[minIndex];',
+      '      arr[minIndex] = temp;',
+      '    }',
+      '  }',
+      '}'
+    ];
+    createStepper('sel', [
+      { kind: 'Pass 0', title: 'Scan for the smallest element', arr: [29, 10, 14, 37, 13], compare: [0, 1], ptrs: { 0: 'i', 1: 'min' }, hl: [3, 4, 5, 6], note: 'Smallest in [0..4] is 10 at index 1', body: 'Assume <code>minIndex = i</code>, then scan the entire unsorted part to find the true minimum (<code>10</code>).' },
+      { kind: 'Swap 0', title: 'One single swap locks index 0', arr: [10, 29, 14, 37, 13], sorted: [0], swap: [0, 1], hl: [8, 9, 10, 11], note: 'Swap arr[0] (29) with arr[1] (10)', body: 'Swap only once per pass! Index 0 is now permanently sorted.' },
+      { kind: 'Pass 1', title: 'Find next minimum (13 at index 4)', arr: [10, 13, 14, 37, 29], sorted: [0, 1], swap: [1, 4], hl: [8, 9, 10, 11], note: 'Swap 29 and 13', body: 'Repeat on the remaining unsorted subarray <code>[1..4]</code>. Minimum is <code>13</code>, swapped into index 1.' },
+      { kind: 'Finished', title: 'At most n - 1 swaps total', arr: [10, 13, 14, 29, 37], sorted: [0, 1, 2, 3, 4], hl: [2], note: 'Comparisons: always O(n²). Swaps: at most n - 1.', body: 'Even if the input is already sorted, Selection Sort still scans every remaining element (not adaptive).' }
+    ], 'sel-code', SEL_CODE);
+
+    // 4. Insertion Sort Walkthrough
+    const INS_CODE = [
+      'void insertionSort(int arr[], int n) {',
+      '  for (int i = 1; i < n; ++i) {',
+      '    int key = arr[i];',
+      '    int j = i - 1;',
+      '    while (j >= 0 && arr[j] > key) {',
+      '      arr[j + 1] = arr[j];',
+      '      --j;',
+      '    }',
+      '    arr[j + 1] = key;',
+      '  }',
+      '}'
+    ];
+    createStepper('ins', [
+      { kind: 'i = 1', title: 'Pick key = 3, shift 7 right', arr: [7, 3, 5, 2], pivot: 1, compare: [0], ptrs: { 0: 'j', 1: 'key' }, hl: [2, 3, 4, 5], note: '7 > 3 -> shift 7 right, insert 3 at index 0', body: 'Treat index 0 as already sorted. Lift <code>key = 3</code>, shift <code>7</code> right, and drop <code>3</code> into index 0.' },
+      { kind: 'i = 2', title: 'Pick key = 5, stop at 3', arr: [3, 7, 5, 2], sorted: [0, 1], pivot: 2, ptrs: { 2: 'key=5' }, hl: [5, 6, 9], note: '7 > 5 (shift), 3 < 5 (stop!) -> insert 5 at index 1', body: 'Only <code>7</code> is shifted right. Because <code>3 &lt; 5</code>, the while loop stops immediately — this early stop is why Insertion Sort is adaptive!' },
+      { kind: 'i = 3', title: 'Pick key = 2, shift entire prefix', arr: [3, 5, 7, 2], sorted: [0, 1, 2], pivot: 3, ptrs: { 3: 'key=2' }, hl: [5, 6, 7], note: '7, 5, 3 all > 2 -> shift all three right', body: 'When a small element arrives at the end, it shifts every sorted element right by one slot.' },
+      { kind: 'Finished', title: 'Sorted in O(n) best / O(n²) worst', arr: [2, 3, 5, 7], sorted: [0, 1, 2, 3], hl: [9], note: 'Stable, In-Place, Adaptive', body: 'Zero swaps — only shifts! That makes Insertion Sort the fastest elementary sort on small or nearly sorted arrays.' }
+    ], 'ins-code', INS_CODE);
+
+    // 5. Quick Sort Partition Walkthrough
+    createStepper('qs', [
+      { kind: 'Idea', title: 'Pick a pivot (last element = 4)', arr: [5, 2, 8, 3, 7, 1, 6, 4], pivot: 7, ptrs: { 7: 'pivot' }, note: 'Goal: everything < 4 goes left, everything > 4 goes right', body: 'Merge Sort splits blindly and works while combining. <strong>Quick Sort</strong> works first: it partitions <em>by value</em> around a pivot.' },
+      { kind: 'Partition', title: 'Smaller ones swap to i', arr: [2, 5, 8, 3, 7, 1, 6, 4], pivot: 7, swap: [0, 1], ptrs: { 1: 'i, j' }, note: '5 > 4 (leave it), 2 < 4 (swap into i)', body: 'Scan with <code>j</code>. Pointer <code>i</code> marks where the next small item belongs. <code>2 &lt; 4</code> swaps into cell 0.' },
+      { kind: 'Partition', title: 'Keep scanning to the pivot', arr: [2, 3, 1, 5, 7, 8, 6, 4], pivot: 7, compare: [0, 1, 2], ptrs: { 3: 'i', 6: 'j' }, note: 'Before i: [2, 3, 1] (< 4). From i..6: [5, 7, 8, 6] (> 4)', body: '3 and 1 swap left. Everything before <code>i</code> is smaller than 4; everything from <code>i</code> onward is larger. Neither side needs to be sorted yet!' },
+      { kind: 'Done', title: 'Pivot drops into its final home', arr: [2, 3, 1, 4, 7, 8, 6, 5], sorted: [3], ptrs: { 3: 'final!' }, note: 'Swap pivot (4) into cell i (index 3) -> recurse left & right', body: 'Swap the pivot into cell <code>i</code>. Element <code>4</code> is now in its final sorted position forever. Average time: <strong>O(n log n)</strong>.' }
+    ]);
+
+    // 6. Interactive 6-Stage Merge Sort Stepper (PS7 Part II Q1)
+    const MS_STAGES = [
+      { kind: 'Divide · Level 0 -> 1', title: 'Split at mid = (0 + 6) / 2 = 3', groups: [{ vals: [10, 1, 23, 50], cls: 'active-left' }, { vals: [4, 9, -4], cls: 'active-right' }], note: 'Left half: [0..3], Right half: [4..6]', body: 'Merge Sort divides blindly down the middle without doing any comparisons yet.' },
+      { kind: 'Divide · Level 2', title: 'Split halves again into pairs', groups: [{ vals: [10, 1], cls: 'active-left' }, { vals: [23, 50], cls: 'active-right' }, { vals: [4, 9], cls: 'active-left' }, { vals: [-4], cls: 'merged' }], note: '[-4] is already a base case of size 1', body: 'Each subarray keeps splitting until size 1 is reached.' },
+      { kind: 'Divide · Base Cases', title: 'All singletons are trivially sorted', groups: [{ vals: [10] }, { vals: [1] }, { vals: [23] }, { vals: [50] }, { vals: [4] }, { vals: [9] }, { vals: [-4] }], note: '7 sorted subarrays of length 1', body: 'Base case reached (<code>left >= right</code>). Now the Conquer (Merge) phase unwinds bottom-up!' },
+      { kind: 'Merge · Level 2', title: 'Merge singleton pairs (3 comparisons)', groups: [{ vals: [1, 10], cls: 'merged' }, { vals: [23, 50], cls: 'merged' }, { vals: [4, 9], cls: 'merged' }, { vals: [-4], cls: 'merged' }], note: '10>1 -> [1,10] | 23<=50 -> [23,50] | 4<=9 -> [4,9]', body: 'Each merge compares only the front element of its left and right subarrays (using <code>&lt;=</code> to stay stable).' },
+      { kind: 'Merge · Level 1', title: 'Merge into two sorted halves (3 comparisons)', groups: [{ vals: [1, 10, 23, 50], cls: 'active-left' }, { vals: [-4, 4, 9], cls: 'active-right' }], note: '[1,10]+[23,50] (2 cmps) | [4,9]+[-4] (1 cmp)', body: 'Left half is now <code>[1, 10, 23, 50]</code> and right half is <code>[-4, 4, 9]</code>.' },
+      { kind: 'Merge · Final Result', title: 'Final merge produces sorted array (4 comparisons)', groups: [{ vals: [-4, 1, 4, 9, 10, 23, 50], cls: 'merged' }], note: 'Total comparisons: 1 + 1 + 2 + 1 + 1 + 4 = 10', body: 'Only <strong>10 total comparisons</strong> for <code>n = 7</code>! Guaranteed <code>&Theta;(n log n)</code> time and <code>O(n)</code> auxiliary space.' }
+    ];
+    let msIdx = 0;
+    function renderMS() {
+      const s = MS_STAGES[msIdx];
+      const dots = document.getElementById('ms-dots');
+      dots.innerHTML = MS_STAGES.map((_, i) => `<button class="step-dot ${i === msIdx ? 'active' : i < msIdx ? 'done' : ''}" data-i="${i}" aria-label="Merge stage ${i+1}"></button>`).join('');
+      dots.querySelectorAll('.step-dot').forEach(d => d.addEventListener('click', () => { msIdx = Number(d.dataset.i); renderMS(); }));
+      const groupsHtml = s.groups.map(g => `<div class="merge-group ${g.cls || ''}">${g.vals.map(v => `<span class="merge-chip">${v}</span>`).join('')}</div>`).join('');
+      document.getElementById('ms-stage').innerHTML = `<div class="merge-groups">${groupsHtml}</div><div class="stage-note">${s.note}</div>`;
+      document.getElementById('ms-kind').textContent = `${s.kind} · Stage ${msIdx + 1} of ${MS_STAGES.length}`;
+      document.getElementById('ms-title').textContent = s.title;
+      document.getElementById('ms-body').innerHTML = s.body;
+    }
+    document.getElementById('ms-prev').addEventListener('click', () => { if (msIdx > 0) { msIdx--; renderMS(); } });
+    document.getElementById('ms-next').addEventListener('click', () => { if (msIdx < MS_STAGES.length - 1) { msIdx++; renderMS(); } });
+    renderMS();
+
+    // =========================================================================
+    // LESSON 07: PS7 FULL INTERACTIVE SANDBOX (P0 #1)
+    // =========================================================================
+    let currentPS7Arr = [53, 86, 30, 99, 15, 76, 45, 64, 21, 92];
+    let ps7Steps = [], ps7Idx = 0, ps7Timer = null, ps7CodeLines = [];
+
+    function getCppCode(algo, order, side, earlyExit) {
+      const asc = order === 'asc';
+      if (algo === 'insertion') {
+        if (side === 'left') {
+          const op = asc ? '>' : '<';
+          return [
+            `// Insertion Sort (${asc ? 'Ascending' : 'Descending'}, Left-Sorted)`,
+            'void insertionSortLeft(int arr[], int n) {',
+            '  for (int i = 1; i < n; ++i) {',
+            '    int key = arr[i], j = i - 1;',
+            `    while (j >= 0 && arr[j] ${op} key) {`,
+            '      arr[j + 1] = arr[j];',
+            '      --j;',
+            '    }',
+            '    arr[j + 1] = key;',
+            '  }',
+            '}'
+          ];
+        } else {
+          const op = asc ? '<' : '>';
+          return [
+            `// PS7 Q5a: Insertion Sort (${asc ? 'Ascending' : 'Descending'}, Right-Sorted)`,
+            'void insertionSortRight(int arr[], int n) {',
+            '  for (int i = n - 2; i >= 0; --i) {',
+            '    int key = arr[i], j = i + 1;',
+            `    while (j < n && arr[j] ${op} key) {`,
+            '      arr[j - 1] = arr[j];',
+            '      ++j;',
+            '    }',
+            '    arr[j - 1] = key;',
+            '  }',
+            '}'
+          ];
+        }
+      } else if (algo === 'bubble') {
+        if (side === 'left') {
+          const op = asc ? '<' : '>';
+          return [
+            `// Bubble Sort (${asc ? 'Ascending' : 'Descending'}, Left-Sorted)`,
+            'void bubbleSortLeft(int arr[], int n) {',
+            '  for (int i = 0; i < n - 1; ++i) {',
+            earlyExit ? '    bool swapped = false;' : '    // early-exit flag disabled',
+            '    for (int j = n - 1; j > i; --j) {',
+            `      if (arr[j] ${op} arr[j - 1]) {`,
+            '        swap(arr[j], arr[j - 1]);',
+            earlyExit ? '        swapped = true;' : '        // swap complete',
+            '      }',
+            '    }',
+            earlyExit ? '    if (!swapped) break;' : '    // always completes n-1 passes',
+            '  }',
+            '}'
+          ];
+        } else {
+          const op = asc ? '>' : '<';
+          return [
+            `// PS7 Q5b: Bubble Sort (${asc ? 'Ascending' : 'Descending'}, Right-Sorted)`,
+            'void bubbleSortRight(int arr[], int n) {',
+            '  for (int i = 0; i < n - 1; ++i) {',
+            earlyExit ? '    bool swapped = false;' : '    // early-exit flag disabled',
+            '    for (int j = 0; j < n - 1 - i; ++j) {',
+            `      if (arr[j] ${op} arr[j + 1]) {`,
+            '        swap(arr[j], arr[j + 1]);',
+            earlyExit ? '        swapped = true;' : '        // swap complete',
+            '      }',
+            '    }',
+            earlyExit ? '    if (!swapped) break;' : '    // always completes n-1 passes',
+            '  }',
+            '}'
+          ];
+        }
+      } else {
+        if (side === 'left') {
+          const op = asc ? '<' : '>';
+          const idxName = asc ? 'minIdx' : 'maxIdx';
+          return [
+            `// Selection Sort (${asc ? 'Ascending' : 'Descending'}, Left-Sorted)`,
+            'void selectionSortLeft(int arr[], int n) {',
+            '  for (int i = 0; i < n - 1; ++i) {',
+            `    int ${idxName} = i;`,
+            '    for (int j = i + 1; j < n; ++j) {',
+            `      if (arr[j] ${op} arr[${idxName}]) ${idxName} = j;`,
+            '    }',
+            `    if (${idxName} != i) swap(arr[i], arr[${idxName}]);`,
+            '  }',
+            '}'
+          ];
+        } else {
+          const op = asc ? '>' : '<';
+          const idxName = asc ? 'maxIdx' : 'minIdx';
+          return [
+            `// PS7 Q5c: Selection Sort (${asc ? 'Ascending' : 'Descending'}, Right-Sorted)`,
+            'void selectionSortRight(int arr[], int n) {',
+            '  for (int i = n - 1; i > 0; --i) {',
+            `    int ${idxName} = 0;`,
+            '    for (int j = 1; j <= i; ++j) {',
+            `      if (arr[j] ${op} arr[${idxName}]) ${idxName} = j;`,
+            '    }',
+            `    if (${idxName} != i) swap(arr[i], arr[${idxName}]);`,
+            '  }',
+            '}'
+          ];
+        }
+      }
+    }
+
+    function buildPS7(algo, order, side, earlyExit) {
+      const a = [...currentPS7Arr];
+      const n = a.length;
+      const out = [];
+      const passes = [{ pass: 'Initial', arr: [...a], sortedCount: 0 }];
+      let cmp = 0, swp = 0, writes = 0;
+      const asc = order === 'asc';
+      const shouldGoBefore = (x, y) => asc ? x < y : x > y;
+
+      out.push({ a: [...a], cmp: 0, swp: 0, writes: 0, sortedIdx: [], ptrs: {}, regs: ['Ready'], cond: 'Initial array', hl: [2], msg: 'Ready' });
+
+      if (algo === 'insertion') {
+        if (side === 'left') {
+          for (let i = 1; i < n; i++) {
+            const key = a[i];
+            let j = i - 1;
+            const locked = Array.from({ length: i }, (_, k) => k);
+            while (j >= 0) {
+              cmp++;
+              const condTrue = shouldGoBefore(key, a[j]);
+              out.push({
+                a: [...a], cmp, swp, writes, compare: [j], keyIdx: j + 1, sortedIdx: locked,
+                ptrs: { [j]: 'j', [j + 1]: 'key' },
+                regs: [`i=${i}`, `j=${j}`, `key=${key}`],
+                cond: `arr[${j}](${a[j]}) ${asc ? '>' : '<'} key(${key}) -> ${condTrue}`,
+                hl: [5], msg: `Compare ${a[j]} vs key ${key}`
+              });
+              if (condTrue) {
+                a[j + 1] = a[j]; swp++; writes++;
+                out.push({
+                  a: [...a], cmp, swp, writes, swap: [j, j + 1], sortedIdx: locked,
+                  ptrs: { [j + 1]: 'shifted' },
+                  regs: [`i=${i}`, `j=${j}`, `key=${key}`],
+                  cond: `arr[${j + 1}] = ${a[j]} (1 write)`,
+                  hl: [6, 7], msg: `Shift ${a[j]} right`
+                });
+                j--;
+              } else break;
+            }
+            a[j + 1] = key; writes++;
+            const nextLocked = Array.from({ length: i + 1 }, (_, k) => k);
+            out.push({
+              a: [...a], cmp, swp, writes, keyIdx: j + 1, sortedIdx: nextLocked,
+              ptrs: { [j + 1]: `key=${key}` },
+              regs: [`i=${i}`, `j=${j}`, `key=${key}`],
+              cond: `Insert key=${key} at [${j + 1}]`,
+              hl: [9], msg: `Inserted ${key} at index ${j + 1}`
+            });
+            passes.push({ pass: `Pass ${i}`, arr: [...a], sortedCount: i + 1 });
+          }
+        } else {
+          for (let i = n - 2; i >= 0; i--) {
+            const key = a[i];
+            let j = i + 1;
+            const locked = Array.from({ length: n - 1 - i }, (_, k) => n - 1 - k);
+            while (j < n) {
+              cmp++;
+              const condTrue = shouldGoBefore(a[j], key);
+              out.push({
+                a: [...a], cmp, swp, writes, compare: [j], keyIdx: j - 1, sortedIdx: locked,
+                ptrs: { [j]: 'j', [j - 1]: 'key' },
+                regs: [`i=${i}`, `j=${j}`, `key=${key}`],
+                cond: `arr[${j}](${a[j]}) ${asc ? '<' : '>'} key(${key}) -> ${condTrue}`,
+                hl: [5], msg: `Compare ${a[j]} vs key ${key}`
+              });
+              if (condTrue) {
+                a[j - 1] = a[j]; swp++; writes++;
+                out.push({
+                  a: [...a], cmp, swp, writes, swap: [j - 1, j], sortedIdx: locked,
+                  ptrs: { [j - 1]: 'shifted' },
+                  regs: [`i=${i}`, `j=${j}`, `key=${key}`],
+                  cond: `arr[${j - 1}] = ${a[j]} (1 write)`,
+                  hl: [6, 7], msg: `Shift ${a[j]} left`
+                });
+                j++;
+              } else break;
+            }
+            a[j - 1] = key; writes++;
+            const nextLocked = Array.from({ length: n - i }, (_, k) => n - 1 - k);
+            out.push({
+              a: [...a], cmp, swp, writes, keyIdx: j - 1, sortedIdx: nextLocked,
+              ptrs: { [j - 1]: `key=${key}` },
+              regs: [`i=${i}`, `j=${j}`, `key=${key}`],
+              cond: `Insert key=${key} at [${j - 1}]`,
+              hl: [9], msg: `Inserted ${key} at index ${j - 1}`
+            });
+            passes.push({ pass: `Pass ${n - 1 - i}`, arr: [...a], sortedCount: n - i });
+          }
+        }
+      } else if (algo === 'bubble') {
+        if (side === 'left') {
+          for (let i = 0; i < n - 1; i++) {
+            let swapped = false;
+            const locked = Array.from({ length: i }, (_, k) => k);
+            for (let j = n - 1; j > i; j--) {
+              cmp++;
+              const condTrue = shouldGoBefore(a[j], a[j - 1]);
+              out.push({
+                a: [...a], cmp, swp, writes, compare: [j - 1, j], sortedIdx: locked,
+                ptrs: { [j - 1]: 'j-1', [j]: 'j' },
+                regs: [`i=${i}`, `j=${j}`, `swapped=${swapped}`],
+                cond: `arr[${j}](${a[j]}) ${asc ? '<' : '>'} arr[${j - 1}](${a[j - 1]}) -> ${condTrue}`,
+                hl: [6], msg: `Compare ${a[j]} & ${a[j - 1]}`
+              });
+              if (condTrue) {
+                const tmp = a[j];
+                [a[j], a[j - 1]] = [a[j - 1], a[j]];
+                swp++; writes += 3; swapped = true;
+                out.push({
+                  a: [...a], cmp, swp, writes, swap: [j - 1, j], sortedIdx: locked,
+                  ptrs: { [j - 1]: 'j-1', [j]: 'j' },
+                  regs: [`i=${i}`, `j=${j}`, `temp=${tmp}`, `swapped=true`],
+                  cond: `Swap (3 writes)`,
+                  hl: [7, 8], msg: `Swapped indices ${j - 1} & ${j}`
+                });
+              }
+            }
+            passes.push({ pass: `Pass ${i + 1}`, arr: [...a], sortedCount: i + 1 });
+            if (earlyExit && !swapped) {
+              out.push({ a: [...a], cmp, swp, writes, done: true, ptrs: {}, regs: [`i=${i}`, 'swapped=false'], cond: 'Early exit! (!swapped)', hl: [11], msg: 'Early exit — already sorted' });
+              return { steps: out, passes };
+            }
+          }
+        } else {
+          for (let i = 0; i < n - 1; i++) {
+            let swapped = false;
+            const locked = Array.from({ length: i }, (_, k) => n - 1 - k);
+            for (let j = 0; j < n - 1 - i; j++) {
+              cmp++;
+              const condTrue = shouldGoBefore(a[j + 1], a[j]);
+              out.push({
+                a: [...a], cmp, swp, writes, compare: [j, j + 1], sortedIdx: locked,
+                ptrs: { [j]: 'j', [j + 1]: 'j+1' },
+                regs: [`i=${i}`, `j=${j}`, `swapped=${swapped}`],
+                cond: `arr[${j}](${a[j]}) ${asc ? '>' : '<'} arr[${j + 1}](${a[j + 1]}) -> ${condTrue}`,
+                hl: [6], msg: `Compare ${a[j]} & ${a[j + 1]}`
+              });
+              if (condTrue) {
+                const tmp = a[j];
+                [a[j], a[j + 1]] = [a[j + 1], a[j]];
+                swp++; writes += 3; swapped = true;
+                out.push({
+                  a: [...a], cmp, swp, writes, swap: [j, j + 1], sortedIdx: locked,
+                  ptrs: { [j]: 'j', [j + 1]: 'j+1' },
+                  regs: [`i=${i}`, `j=${j}`, `temp=${tmp}`, `swapped=true`],
+                  cond: `Swap (3 writes)`,
+                  hl: [7, 8], msg: `Swapped indices ${j} & ${j + 1}`
+                });
+              }
+            }
+            passes.push({ pass: `Pass ${i + 1}`, arr: [...a], sortedCount: i + 1 });
+            if (earlyExit && !swapped) {
+              out.push({ a: [...a], cmp, swp, writes, done: true, ptrs: {}, regs: [`i=${i}`, 'swapped=false'], cond: 'Early exit! (!swapped)', hl: [11], msg: 'Early exit — already sorted' });
+              return { steps: out, passes };
+            }
+          }
+        }
+      } else {
+        if (side === 'left') {
+          const lbl = asc ? 'min' : 'max';
+          for (let i = 0; i < n - 1; i++) {
+            let best = i;
+            const locked = Array.from({ length: i }, (_, k) => k);
+            for (let j = i + 1; j < n; j++) {
+              cmp++;
+              const condTrue = shouldGoBefore(a[j], a[best]);
+              out.push({
+                a: [...a], cmp, swp, writes, compare: [best, j], sortedIdx: locked,
+                ptrs: { [i]: 'i', [best]: lbl, [j]: 'j' },
+                regs: [`i=${i}`, `j=${j}`, `${lbl}Idx=${best}`],
+                cond: `arr[${j}](${a[j]}) ${asc ? '<' : '>'} arr[${best}](${a[best]}) -> ${condTrue}`,
+                hl: [6], msg: `Scan ${a[j]} vs ${lbl} ${a[best]}`
+              });
+              if (condTrue) best = j;
+            }
+            if (best !== i) {
+              const tmp = a[i];
+              [a[i], a[best]] = [a[best], a[i]];
+              swp++; writes += 3;
+              out.push({
+                a: [...a], cmp, swp, writes, swap: [i, best], sortedIdx: locked,
+                ptrs: { [i]: 'locked', [best]: 'swapped' },
+                regs: [`i=${i}`, `${lbl}Idx=${best}`, `temp=${tmp}`],
+                cond: `Swap arr[${i}] & arr[${best}] (3 writes)`,
+                hl: [8], msg: `Locked ${a[i]} into index ${i}`
+              });
+            }
+            passes.push({ pass: `Pass ${i + 1}`, arr: [...a], sortedCount: i + 1 });
+          }
+        } else {
+          const lbl = asc ? 'max' : 'min';
+          for (let i = n - 1; i > 0; i--) {
+            let best = 0;
+            const locked = Array.from({ length: n - 1 - i }, (_, k) => n - 1 - k);
+            for (let j = 1; j <= i; j++) {
+              cmp++;
+              const condTrue = shouldGoBefore(a[best], a[j]);
+              out.push({
+                a: [...a], cmp, swp, writes, compare: [best, j], sortedIdx: locked,
+                ptrs: { [i]: 'i', [best]: lbl, [j]: 'j' },
+                regs: [`i=${i}`, `j=${j}`, `${lbl}Idx=${best}`],
+                cond: `arr[${j}](${a[j]}) ${asc ? '>' : '<'} arr[${best}](${a[best]}) -> ${condTrue}`,
+                hl: [6], msg: `Scan ${a[j]} vs ${lbl} ${a[best]}`
+              });
+              if (condTrue) best = j;
+            }
+            if (best !== i) {
+              const tmp = a[i];
+              [a[i], a[best]] = [a[best], a[i]];
+              swp++; writes += 3;
+              out.push({
+                a: [...a], cmp, swp, writes, swap: [i, best], sortedIdx: locked,
+                ptrs: { [i]: 'locked', [best]: 'swapped' },
+                regs: [`i=${i}`, `${lbl}Idx=${best}`, `temp=${tmp}`],
+                cond: `Swap arr[${i}] & arr[${best}] (3 writes)`,
+                hl: [8], msg: `Locked ${a[i]} into index ${i}`
+              });
+            }
+            passes.push({ pass: `Pass ${n - i}`, arr: [...a], sortedCount: n - i });
+          }
+        }
+      }
+      out.push({ a: [...a], cmp, swp, writes, done: true, ptrs: {}, regs: ['Done'], cond: 'Array fully sorted', hl: [], msg: 'Sorted!' });
+      return { steps: out, passes };
+    }
+
+    function renderPS7Step(idx) {
+      ps7Idx = Math.max(0, Math.min(idx, ps7Steps.length - 1));
+      const state = ps7Steps[ps7Idx];
+      const stage = document.getElementById('ps7-bars');
+      stage.innerHTML = '';
+      const maxVal = Math.max(...state.a.map(Math.abs), 10);
+      state.a.forEach((v, i) => {
+        const col = document.createElement('div'); col.className = 'bar-col';
+        if (state.ptrs && state.ptrs[i]) {
+          const ptr = document.createElement('div'); ptr.className = 'bar-ptr'; ptr.textContent = state.ptrs[i];
+          col.appendChild(ptr);
+        }
+        const track = document.createElement('div'); track.className = 'bar-track';
+        const bar = document.createElement('div'); bar.className = 'bar';
+        const ratio = Math.max(0.08, Math.abs(v) / maxVal);
+        bar.style.transform = `scaleY(${ratio.toFixed(3)})`;
+        if (state.done || (state.sortedIdx && state.sortedIdx.includes(i))) bar.classList.add('sorted');
+        if (state.swap && state.swap.includes(i)) { bar.classList.remove('sorted'); bar.classList.add('swap'); }
+        else if (state.compare && state.compare.includes(i)) { bar.classList.remove('sorted'); bar.classList.add('compare'); }
+        else if (state.keyIdx === i) { bar.classList.remove('sorted'); bar.classList.add('keybar'); }
+        const lbl = document.createElement('div'); lbl.className = 'bar-val'; lbl.textContent = v;
+        const idxLbl = document.createElement('div'); idxLbl.className = 'bar-idx'; idxLbl.textContent = `[${i}]`;
+        track.appendChild(bar); col.appendChild(track); col.appendChild(lbl); col.appendChild(idxLbl);
+        stage.appendChild(col);
+      });
+      document.getElementById('ps7-cmp').textContent = state.cmp;
+      document.getElementById('ps7-swp').textContent = state.swp;
+      document.getElementById('ps7-writes').textContent = state.writes;
+      document.getElementById('ps7-msg').textContent = state.msg;
+      document.getElementById('ps7-scrub').value = ps7Idx;
+      document.getElementById('ps7-step-lbl').textContent = `Step ${ps7Idx} / ${ps7Steps.length - 1}`;
+      const regsHtml = (state.regs || []).map(r => `<span class="reg-pill">${r}</span>`).join('') + `<span class="reg-cond">${state.cond || ''}</span>`;
+      document.getElementById('ps7-regs').innerHTML = regsHtml;
+      renderCode('ps7-code', ps7CodeLines, state.hl || []);
+    }
+
+    function stopPS7Play() {
+      clearInterval(ps7Timer);
+      ps7Timer = null;
+      document.getElementById('ps7-play-txt').textContent = 'Play';
+    }
+
+    function resetPS7() {
+      stopPS7Play();
+      const algo = document.getElementById('ps7-algo').value;
+      const order = document.getElementById('ps7-order').value;
+      const side = document.getElementById('ps7-side').value;
+      const earlyExit = document.getElementById('ps7-early').checked;
+      document.getElementById('ps7-flag-wrap').style.display = algo === 'bubble' ? 'inline-flex' : 'none';
+      ps7CodeLines = getCppCode(algo, order, side, earlyExit);
+      const res = buildPS7(algo, order, side, earlyExit);
+      ps7Steps = res.steps;
+      const scrub = document.getElementById('ps7-scrub');
+      scrub.max = Math.max(0, ps7Steps.length - 1);
+      scrub.value = 0;
+
+      document.getElementById('ps7-passes').innerHTML = res.passes.map(p => {
+        const chips = p.arr.map((val, idx) => {
+          const isSorted = p.sortedCount > 0 && (side === 'left' ? idx < p.sortedCount : idx >= p.arr.length - p.sortedCount);
+          return `<span class="pass-chip ${isSorted ? 'pass-sorted' : 'pass-unsorted'}">${val}</span>`;
+        }).join('');
+        return `<tr><td class="mono">${p.pass}</td><td>${chips}</td></tr>`;
+      }).join('');
+
+      renderPS7Step(0);
+    }
+
+    function togglePS7Play() {
+      if (ps7Timer) { stopPS7Play(); return; }
+      if (ps7Idx >= ps7Steps.length - 1) ps7Idx = 0;
+      document.getElementById('ps7-play-txt').textContent = 'Pause';
+      const speed = Number(document.getElementById('ps7-speed').value);
+      ps7Timer = setInterval(() => {
+        if (ps7Idx >= ps7Steps.length - 1) { stopPS7Play(); return; }
+        renderPS7Step(ps7Idx + 1);
+      }, speed);
+    }
+
+    ['ps7-algo', 'ps7-order', 'ps7-side', 'ps7-early'].forEach(id => document.getElementById(id).addEventListener('change', resetPS7));
+    document.getElementById('ps7-reset').addEventListener('click', resetPS7);
+    document.getElementById('ps7-prev').addEventListener('click', () => { stopPS7Play(); renderPS7Step(ps7Idx - 1); });
+    document.getElementById('ps7-step').addEventListener('click', () => { stopPS7Play(); renderPS7Step(ps7Idx + 1); });
+    document.getElementById('ps7-play').addEventListener('click', togglePS7Play);
+    document.getElementById('ps7-scrub').addEventListener('input', (e) => { stopPS7Play(); renderPS7Step(Number(e.target.value)); });
+    document.getElementById('ps7-speed').addEventListener('input', (e) => {
+      document.getElementById('ps7-speed-lbl').textContent = `${e.target.value}ms`;
+      if (ps7Timer) { stopPS7Play(); togglePS7Play(); }
+    });
+    document.querySelectorAll('.ps7-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ps7-preset').forEach(b => b.classList.remove('btn-active'));
+        btn.classList.add('btn-active');
+        currentPS7Arr = btn.dataset.arr.split(',').map(Number);
+        document.getElementById('ps7-custom').value = currentPS7Arr.join(', ');
+        resetPS7();
+      });
+    });
+    document.getElementById('ps7-apply').addEventListener('click', () => {
+      const parsed = document.getElementById('ps7-custom').value.split(/[,\s]+/).map(Number).filter(n => !Number.isNaN(n));
+      if (parsed.length >= 2 && parsed.length <= 16) {
+        currentPS7Arr = parsed;
+        document.querySelectorAll('.ps7-preset').forEach(b => b.classList.remove('btn-active'));
+        resetPS7();
+      }
+    });
+    document.getElementById('ps7-copy').addEventListener('click', () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(ps7CodeLines.join('\n'));
+      const btn = document.getElementById('ps7-copy');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.innerHTML = '<i data-lucide="copy" style="width:13px;height:13px"></i> Copy C++'; lucide.createIcons(); }, 1200);
+    });
+    resetPS7();
+
+    // Global Keyboard Shortcuts (Active Stepper + PS7 Hotkeys)
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (currentLesson === 'ps7') {
+        if (e.key === ' ') { e.preventDefault(); togglePS7Play(); }
+        else if (e.key === 'ArrowRight') { stopPS7Play(); renderPS7Step(ps7Idx + 1); }
+        else if (e.key === 'ArrowLeft') { stopPS7Play(); renderPS7Step(ps7Idx - 1); }
+        else if (e.key === 'r' || e.key === 'R') { resetPS7(); }
+        return;
+      }
+      const map = { properties: 'stab', bubble: 'bubble', selection: 'sel', insertion: 'ins', quicksort: 'qs' };
+      const k = map[currentLesson];
+      if (!k) return;
+      if (e.key === 'ArrowRight') steppers[k].next();
+      if (e.key === 'ArrowLeft') steppers[k].prev();
+    });
+
+    // =========================================================================
+    // LESSON 08: SCENARIO QUIZ + GRADED SPOT-THE-BUG QUIZ (P1 #6)
+    // =========================================================================
+    document.querySelectorAll('.quiz-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const q = opt.dataset.q;
+        document.querySelectorAll(`.quiz-opt[data-q="${q}"]`).forEach(o => o.classList.remove('correct', 'wrong'));
+        opt.classList.add(opt.dataset.ok === 'true' ? 'correct' : 'wrong');
+      });
+    });
+
+    const BUG_QUIZ = [
+      {
+        title: 'Bug 1 · Out-of-Bounds Loop',
+        code: 'for (int j = 0; j <= n; j++) { if (arr[j] > arr[j + 1]) ... }',
+        opts: ['Change j <= n to j < n - 1 - i', 'Start j at 1 instead of 0', 'Use >= instead of >'],
+        ans: 0,
+        explain: 'Accessing arr[j + 1] when j = n - 1 or n reads past the end of the array (Undefined Behavior). Fix: j < n - 1 - i.'
+      },
+      {
+        title: 'Bug 2 · Overwriting During Swap',
+        code: 'arr[j] = arr[j + 1];\narr[j + 1] = arr[j];',
+        opts: ['Swap the order of the two lines', 'Save arr[j] in int temp before overwriting', 'Use == instead of ='],
+        ans: 1,
+        explain: 'The first line destroys the original arr[j], duplicating arr[j + 1] into both slots. Fix: int temp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = temp;'
+      },
+      {
+        title: 'Bug 3 · Comparing Wrong Indices',
+        code: 'if (arr[i] > arr[j + 1]) swap(arr[j], arr[j + 1]);',
+        opts: ['Compare arr[j] > arr[j + 1]', 'Swap arr[i] and arr[j]', 'Reverse the loop direction'],
+        ans: 0,
+        explain: 'Bubble Sort must compare adjacent elements arr[j] and arr[j + 1], never outer index i against j + 1.'
+      },
+      {
+        title: 'Bug 4 · Missing the Last Pass',
+        code: 'for (int i = 0; i < n - 2; i++) { ... }',
+        opts: ['Use i <= n', 'Use i < n - 1 (need n - 1 passes)', 'Use i++ twice'],
+        ans: 1,
+        explain: 'An array of length n needs up to n - 1 passes; stopping at n - 2 leaves the first two elements potentially out of order.'
+      },
+      {
+        title: 'Bug 5 · Wasted Comparisons on Locked Tail',
+        code: 'for (int j = 0; j < n - 1; j++) { ... }',
+        opts: ['Shrink bound to j < n - 1 - i', 'Remove the outer loop', 'Set swapped = true'],
+        ans: 0,
+        explain: 'After pass i, the last i elements are already sorted. Stopping at n - 1 - i cuts comparisons nearly in half.'
+      }
+    ];
+    let bugAnswers = {};
+    function renderBugQuiz() {
+      const container = document.getElementById('mistakes-list');
+      const score = Object.keys(bugAnswers).filter(k => bugAnswers[k] === BUG_QUIZ[k].ans).length;
+      document.getElementById('bug-score').textContent = `Score: ${score} / ${BUG_QUIZ.length}`;
+      container.innerHTML = BUG_QUIZ.map((b, qi) => {
+        const picked = bugAnswers[qi];
+        const linesHtml = b.code.split('\n').map((ln, idx) => `<div class="code-line"><span class="ln">${idx + 1}</span>${highlightCpp(ln)}</div>`).join('');
+        const optsHtml = b.opts.map((opt, oi) => {
+          let cls = 'quiz-opt';
+          if (picked !== undefined) {
+            if (oi === b.ans) cls += ' correct';
+            else if (oi === picked) cls += ' wrong';
+          }
+          return `<button class="${cls}" data-bqi="${qi}" data-boi="${oi}">${opt}</button>`;
+        }).join('');
+        return `
+          <div class="bug-card">
+            <div style="font-weight:600;font-size:13.5px;margin-bottom:8px;">${b.title}</div>
+            <div class="code-box" style="padding:8px 0;margin-bottom:6px;">${linesHtml}</div>
+            ${optsHtml}
+            <div class="bug-explain ${picked !== undefined ? 'show' : ''}">${b.explain}</div>
+          </div>`;
+      }).join('');
+      container.querySelectorAll('[data-bqi]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          bugAnswers[Number(btn.dataset.bqi)] = Number(btn.dataset.boi);
+          renderBugQuiz();
+        });
+      });
+    }
+    document.getElementById('bug-reset').addEventListener('click', () => { bugAnswers = {}; renderBugQuiz(); });
+    renderBugQuiz();
+
+    // =========================================================================
+    // LESSON 09: COMPLEXITY GROWTH CHART SVG (P1 #5)
+    // =========================================================================
+    function renderGrowthChart(mode) {
+      document.getElementById('scale-linear').classList.toggle('btn-active', mode === 'linear');
+      document.getElementById('scale-log').classList.toggle('btn-active', mode === 'log');
+      const ns = [10, 100, 500, 1000, 2000, 3000, 4000, 5000];
+      const W = 480, H = 220, padL = 52, padR = 16, padT = 16, padB = 30;
+      const maxN = 5000;
+      const maxY = mode === 'linear' ? maxN * maxN : Math.log10(maxN * maxN);
+      const xOf = n => padL + (n / maxN) * (W - padL - padR);
+      const yOf = val => {
+        const v = mode === 'linear' ? val : Math.log10(Math.max(val, 1));
+        return H - padB - (v / maxY) * (H - padT - padB);
+      };
+      const pathFor = fn => ns.map((n, i) => `${i === 0 ? 'M' : 'L'}${xOf(n).toFixed(1)},${yOf(fn(n)).toFixed(1)}`).join(' ');
+      const pN2 = pathFor(n => n * n);
+      const pNLogN = pathFor(n => n * Math.log2(n));
+      const pN = pathFor(n => n);
+
+      document.getElementById('growth-chart').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;font-family:'JetBrains Mono',monospace;font-size:10px;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--hairline-strong)" />
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--hairline-strong)" />
+          <path d="${pN2}" fill="none" stroke="var(--bad)" stroke-width="2.5" />
+          <path d="${pNLogN}" fill="none" stroke="var(--info)" stroke-width="2.5" />
+          <path d="${pN}" fill="none" stroke="var(--good)" stroke-width="2.5" />
+          <text x="${padL}" y="${H - 8}" fill="var(--ink-3)">n=10</text>
+          <text x="${xOf(2500) - 18}" y="${H - 8}" fill="var(--ink-3)">n=2500</text>
+          <text x="${W - 44}" y="${H - 8}" fill="var(--ink-3)">n=5000</text>
+          <text x="4" y="${padT + 8}" fill="var(--ink-3)">${mode === 'linear' ? '25M' : '10^7.4'}</text>
+          <text x="4" y="${H - padB}" fill="var(--ink-3)">${mode === 'linear' ? '0' : '10^0'}</text>
+        </svg>
+      `;
+    }
+    document.getElementById('scale-linear').addEventListener('click', () => renderGrowthChart('linear'));
+    document.getElementById('scale-log').addEventListener('click', () => renderGrowthChart('log'));
+    renderGrowthChart('linear');
+  </script>
+</body>
+</html>
