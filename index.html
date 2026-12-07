@@ -1000,6 +1000,105 @@
       .bar-val { font-size: 10.5px; }
       .bar-ptr { font-size: 9px; padding: 1px 3px; }
     }
+
+    /* Lesson 10: RCA4 Carry Chain & Viva Flashcards */
+    .rca-chain-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--raised);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 16px 12px;
+      margin: 12px 0;
+    }
+    .rca-chain {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 520px;
+    }
+    .rca-wire {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-3);
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      min-width: 44px;
+      text-align: center;
+    }
+    .rca-wire.hot {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .rca-stage {
+      flex: 1;
+      min-width: 96px;
+      padding: 10px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--hairline-strong);
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .rca-stage.carry-out {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .rca-stage-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .rca-stage-io { font-size: 11px; color: var(--ink-2); margin-top: 4px; }
+    .rca-stage-sum {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--good-soft);
+      color: var(--good);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .viva-item {
+      border: 1px solid var(--hairline-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .viva-q {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .viva-q:hover { background: var(--raised); }
+    .viva-a {
+      display: none;
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--hairline);
+      background: var(--raised);
+      color: var(--ink-2);
+      font-size: 13px;
+    }
+    .viva-item.open .viva-a { display: block; }
   </style>
 </head>
 <body>
@@ -1031,7 +1130,7 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
       <div class="drawer-head">
-        <span>Lessons (1 – 9)</span>
+        <span>Lessons (1 – 10)</span>
         <button class="btn" id="menu-close" aria-label="Close lessons menu" style="width:44px;height:44px;padding:0;justify-content:center;">
           <i data-lucide="x" style="width:18px;height:18px;stroke-width:1.75"></i>
         </button>
@@ -1053,12 +1152,17 @@
         <li><button class="nav-item" data-lesson="rare"><span class="nav-left"><span class="nav-num">09</span> Rare Tokens &amp; Growth Chart</span></button></li>
       </ul>
 
+      <div class="side-heading">Digital Logic · Phase 1</div>
+      <ul class="nav-list">
+        <li><button class="nav-item" data-lesson="phase1"><span class="nav-left"><span class="nav-num">10</span> Phase 1 Study Guide (RCA4)</span></button></li>
+      </ul>
+
       <div class="progress-box">
         <div style="display:flex;justify-content:space-between;">
           <span>Maloky's progress</span>
-          <strong class="mono" id="prog-text">1 / 9</strong>
+          <strong class="mono" id="prog-text">1 / 10</strong>
         </div>
-        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="transform:scaleX(0.111)"></div></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="transform:scaleX(0.1)"></div></div>
       </div>
     </aside>
 
@@ -1920,6 +2024,158 @@
         </div>
       </section>
 
+      <!-- 10: PHASE 1 QUICK STUDY GUIDE (4-BIT RIPPLE-CARRY ADDER) -->
+      <section class="lesson-view" id="lesson-phase1">
+        <div class="lesson-header">
+          <div class="trail">10 · Digital Logic · Phase 1 Quick Study Guide</div>
+          <h1>4-Bit Ripple-Carry Adder (<code>rca4</code>) in SystemVerilog</h1>
+        </div>
+
+        <!-- Interactive 4-Bit RCA4 Live Simulator -->
+        <div class="card card-gap">
+          <span class="index-tag">Interactive 4-Bit Ripple-Carry Adder Simulator</span>
+          <p style="margin-top:0;font-size:13.5px;color:var(--ink-2);">
+            Test any 4-bit inputs or tap the 8 testbench vectors below to watch carries ripple live from <code>fa0</code> through <code>fa3</code>. Toggle <strong>Subtract</strong> to see two's-complement <code>a + (~b) + 1</code>!
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;" id="rca-presets">
+            <span style="font-size:12px;color:var(--ink-3);font-weight:500;">8 Testbench Vectors:</span>
+            <button class="btn btn-sm rca-preset" data-a="0" data-b="0" data-cin="0">0+0</button>
+            <button class="btn btn-sm rca-preset" data-a="3" data-b="5" data-cin="0">3+5</button>
+            <button class="btn btn-sm rca-preset" data-a="1" data-b="1" data-cin="1">1+1+1</button>
+            <button class="btn btn-sm btn-active rca-preset" data-a="7" data-b="8" data-cin="1">7+8+1</button>
+            <button class="btn btn-sm rca-preset" data-a="15" data-b="1" data-cin="0">15+1</button>
+            <button class="btn btn-sm rca-preset" data-a="10" data-b="5" data-cin="0">10+5</button>
+            <button class="btn btn-sm rca-preset" data-a="12" data-b="6" data-cin="0">12+6</button>
+            <button class="btn btn-sm rca-preset" data-a="15" data-b="15" data-cin="1">15+15+1</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;">
+              <strong>a:</strong>
+              <select id="rca-a" aria-label="Input a (0 to 15)"></select>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;">
+              <strong>b:</strong>
+              <select id="rca-b" aria-label="Input b (0 to 15)"></select>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="rca-cin" checked /> <code>cin = 1</code>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+              <input type="checkbox" id="rca-sub" /> Subtract (<code>a + ~b + 1</code>)
+            </label>
+          </div>
+
+          <div class="reg-strip" id="rca-summary"></div>
+
+          <div class="rca-chain-wrap">
+            <div class="rca-chain" id="rca-chain"></div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-3);text-align:center;">
+            Each stage waits for the carry from the stage before it; worst case (<code>1111 + 0001</code>), a carry ripples through all four stages.
+          </div>
+        </div>
+
+        <!-- Hierarchy & Half/Full Adder Syntax -->
+        <div class="grid-2">
+          <div class="card">
+            <span class="index-tag">Big Picture · Module Hierarchy (Combinational)</span>
+            <p style="margin-top:0;font-size:13.5px;color:var(--ink-2);">
+              Bottom-up structural design: <code>2 half adders + OR -&gt; full_adder -&gt; 4 full adders -&gt; rca4 -&gt; tb_rca4</code>. Purely combinational (no clock, no memory).
+            </p>
+            <table>
+              <thead><tr><th>File</th><th>Role</th><th>Structure</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">half_adder.sv</td><td>Adds 2 bits</td><td><code>XOR</code> + <code>AND</code></td></tr>
+                <tr><td class="mono">full_adder.sv</td><td>Adds 3 bits (<code>a, b, cin</code>)</td><td>2 half adders + <code>OR</code></td></tr>
+                <tr><td class="mono">rca4.sv</td><td>Adds two 4-bit buses + <code>cin</code></td><td>4 full adders (<code>fa0</code>–<code>fa3</code>)</td></tr>
+                <tr><td class="mono">tb_rca4.sv</td><td>Simulation-only testbench</td><td>8 targeted checks (of 512)</td></tr>
+              </tbody>
+            </table>
+            <div class="tip-box">
+              <strong>Tradeoff:</strong> <code>rca4</code> is simple and small, but delay grows linearly (~<code>N</code> stages). For 32/64-bit CPUs, use a <strong>Carry-Lookahead Adder (CLA)</strong> to compute carries in parallel.
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">Half Adder &amp; Full Adder · SystemVerilog</span>
+            <div class="code-box" style="margin-bottom:10px;">
+              <div class="code-line"><span class="ln">1</span><span class="syn-cmt">// Half Adder: s = a ^ b, c = a &amp; b</span></div>
+              <div class="code-line"><span class="ln">2</span><span class="syn-kw">assign</span> s = a ^ b;   <span class="syn-cmt">// XOR (sum)</span></div>
+              <div class="code-line"><span class="ln">3</span><span class="syn-kw">assign</span> c = a &amp; b;   <span class="syn-cmt">// AND (carry)</span></div>
+              <div class="code-line"><span class="ln">4</span><span class="syn-cmt">// Full Adder: 2 Half Adders + OR</span></div>
+              <div class="code-line"><span class="ln">5</span><span class="syn-type">logic</span> s1, c1, c2;   <span class="syn-cmt">// internal wires</span></div>
+              <div class="code-line"><span class="ln">6</span>half_adder ha1 (.a(a),  .b(b),   .s(s1), .c(c1));</div>
+              <div class="code-line"><span class="ln">7</span>half_adder ha2 (.a(s1), .b(cin), .s(s),  .c(c2));</div>
+              <div class="code-line"><span class="ln">8</span><span class="syn-kw">assign</span> cout = c1 | c2; <span class="syn-cmt">// c1 &amp; c2 never both 1</span></div>
+            </div>
+            <p style="margin:0;font-size:13px;color:var(--ink-2);">
+              <strong>Formulas:</strong> <code>s = a ^ b ^ cin</code> &nbsp;|&nbsp; <code>cout = (a &amp; b) | (cin &amp; (a ^ b))</code>.<br/>
+              <strong>Named Port Connection:</strong> <code>.port(wire)</code> prevents ordering bugs when wiring submodules.
+            </p>
+          </div>
+        </div>
+
+        <!-- Testbench Reference & Symbol Cheat Sheet -->
+        <div class="grid-2">
+          <div class="card">
+            <span class="index-tag">Testbench (<code>tb_rca4.sv</code>) · 9 Key Constructs</span>
+            <table>
+              <thead><tr><th>Construct</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">module tb_rca4;</td><td>Top-level simulation module (no ports)</td></tr>
+                <tr><td class="mono">rca4 dut (...)</td><td>Instantiates the Device Under Test</td></tr>
+                <tr><td class="mono">task check(...)</td><td>Drives inputs, waits, compares, reports</td></tr>
+                <tr><td class="mono">#10;</td><td>Waits 10 ns for combinational carry to settle</td></tr>
+                <tr><td class="mono">!==</td><td>4-state inequality (catches <code>X</code> / <code>Z</code>)</td></tr>
+                <tr><td class="mono">$display</td><td>Prints output (<code>%b</code> binary, <code>%0d</code> decimal)</td></tr>
+                <tr><td class="mono">errors++</td><td>Tracks mismatches (target: <code>0 errors</code>)</td></tr>
+                <tr><td class="mono">initial</td><td>Runs once starting at <code>t = 0</code></td></tr>
+                <tr><td class="mono">$finish</td><td>Terminates the simulation</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <span class="index-tag">SystemVerilog Symbol Cheat Sheet</span>
+            <table style="margin-bottom:12px;">
+              <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">^ &amp; | ~</td><td>Bitwise XOR, AND, OR, NOT</td></tr>
+                <tr><td class="mono">{cout, s}</td><td>5-bit concatenation (unsigned range <code>0..31</code>)</td></tr>
+                <tr><td class="mono">4'b0111 / 4'd7</td><td>4-bit binary / decimal literal for <code>7</code></td></tr>
+                <tr><td class="mono">[3:0] / #10</td><td>4-bit bus (MSB-first) / wait 10 time units</td></tr>
+              </tbody>
+            </table>
+            <div class="tip-box" style="margin-top:0;">
+              <strong>Self-Verification Tip:</strong> Intentionally break <code>full_adder</code> (mutate a gate) and re-run <code>tb_rca4</code> — if it reports errors, you proved your testbench actually catches bugs!
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 16 Expected + 6 Trick Viva Flashcards -->
+        <div class="card">
+          <div class="stepper-bar">
+            <span class="index-tag" style="margin-bottom:0;">Interactive Viva Flashcards · 16 Expected + 6 Trick Questions</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" id="viva-expand">Expand All</button>
+              <button class="btn btn-sm" id="viva-collapse">Collapse All</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div>
+              <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--ink-2);">16 Questions to Expect</div>
+              <div id="viva-expected"></div>
+            </div>
+            <div>
+              <div style="font-size:13px;font-weight:600;margin-bottom:8px;color:var(--accent-ink);">6 Trick Questions</div>
+              <div id="viva-tricks"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <footer>
         <span>CIE 205 · Sorting I Interactive Lab · Made by love for Maloky</span>
         <span>Unslop Warm Light / Algo Lab Dark · Static Cloudflare Pages Ready</span>
@@ -2005,7 +2261,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
 
     // Sidebar navigation & progress tracking
-    const TOTAL_LESSONS = 9;
+    const TOTAL_LESSONS = 10;
     const visited = new Set(['intro']);
     let currentLesson = 'intro';
     const navButtons = document.querySelectorAll('.nav-item');
@@ -2870,6 +3126,149 @@
     document.getElementById('scale-linear').addEventListener('click', () => renderGrowthChart('linear'));
     document.getElementById('scale-log').addEventListener('click', () => renderGrowthChart('log'));
     renderGrowthChart('linear');
+
+    // =========================================================================
+    // LESSON 10: PHASE 1 QUICK STUDY GUIDE (RCA4 SIMULATOR + VIVA FLASHCARDS)
+    // =========================================================================
+    const rcaA = document.getElementById('rca-a');
+    const rcaB = document.getElementById('rca-b');
+    const rcaCin = document.getElementById('rca-cin');
+    const rcaSub = document.getElementById('rca-sub');
+    for (let v = 0; v < 16; v++) {
+      const bin = v.toString(2).padStart(4, '0');
+      rcaA.add(new Option(`${v} (4'b${bin})`, v));
+      rcaB.add(new Option(`${v} (4'b${bin})`, v));
+    }
+    rcaA.value = '7';
+    rcaB.value = '8';
+
+    function renderRCA4() {
+      const aVal = Number(rcaA.value);
+      const rawB = Number(rcaB.value);
+      const isSub = rcaSub.checked;
+      const bVal = isSub ? (rawB ^ 0xF) : rawB;
+      const cinVal = isSub ? 1 : (rcaCin.checked ? 1 : 0);
+      if (isSub) rcaCin.checked = true;
+
+      const carries = [cinVal];
+      const sums = [];
+      let c = cinVal;
+      for (let i = 0; i < 4; i++) {
+        const ai = (aVal >> i) & 1;
+        const bi = (bVal >> i) & 1;
+        const si = ai ^ bi ^ c;
+        const cout = (ai & bi) | (c & (ai ^ bi));
+        sums.push(si);
+        carries.push(cout);
+        c = cout;
+      }
+      const sVal = sums[0] | (sums[1] << 1) | (sums[2] << 2) | (sums[3] << 3);
+      const coutFinal = carries[4];
+      const total5 = (coutFinal << 4) | sVal;
+      const signedOv = carries[3] ^ carries[4];
+      const sBin = sVal.toString(2).padStart(4, '0');
+      const signedA = aVal >= 8 ? aVal - 16 : aVal;
+      const signedB = rawB >= 8 ? rawB - 16 : rawB;
+      const signedRes = sVal >= 8 ? sVal - 16 : sVal;
+
+      const expr = isSub
+        ? `${aVal} - ${rawB} = ${aVal} + (~${rawB}) + 1`
+        : `${aVal} + ${rawB} + ${cinVal}`;
+      document.getElementById('rca-summary').innerHTML = `
+        <span class="reg-pill">{cout, s} = 5'b${coutFinal}${sBin} (${total5})</span>
+        <span class="reg-pill">s = 4'b${sBin} (${sVal})</span>
+        <span class="reg-pill">cout = ${coutFinal}</span>
+        <span class="reg-pill">Signed V (c3^cout) = ${signedOv}</span>
+        <span class="reg-cond">${expr} | Signed: ${signedA} ${isSub ? '-' : '+'} ${signedB} = ${signedRes}${signedOv ? ' (Overflow!)' : ''}</span>
+      `;
+
+      let chainHtml = `<div class="rca-wire ${carries[0] ? 'hot' : ''}"><span>cin</span><strong>${carries[0]}</strong></div>`;
+      for (let i = 0; i < 4; i++) {
+        const ai = (aVal >> i) & 1;
+        const bi = (bVal >> i) & 1;
+        const cOut = carries[i + 1];
+        const nextLabel = i < 3 ? `c${i + 1}` : 'cout';
+        chainHtml += `
+          <div class="rca-stage ${cOut ? 'carry-out' : ''}">
+            <div class="rca-stage-title">fa${i}</div>
+            <div class="rca-stage-io">a[${i}]=${ai} b[${i}]=${bi}</div>
+            <div class="rca-stage-sum">s[${i}] = ${sums[i]}</div>
+          </div>
+          <div class="rca-wire ${cOut ? 'hot' : ''}"><span>${nextLabel}</span><strong>${cOut}</strong></div>
+        `;
+      }
+      document.getElementById('rca-chain').innerHTML = chainHtml;
+    }
+
+    [rcaA, rcaB, rcaCin, rcaSub].forEach(el => el.addEventListener('change', () => {
+      document.querySelectorAll('.rca-preset').forEach(b => b.classList.remove('btn-active'));
+      renderRCA4();
+    }));
+    document.querySelectorAll('.rca-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.rca-preset').forEach(b => b.classList.remove('btn-active'));
+        btn.classList.add('btn-active');
+        rcaSub.checked = false;
+        rcaA.value = btn.dataset.a;
+        rcaB.value = btn.dataset.b;
+        rcaCin.checked = btn.dataset.cin === '1';
+        renderRCA4();
+      });
+    });
+    renderRCA4();
+
+    const VIVA_EXPECTED = [
+      ['1. Half adder vs. full adder?', 'Half adder adds 2 bits (no cin); full adder adds 3 bits (a, b, cin) so stages can be chained together.'],
+      ['2. Why not build rca4 from half adders?', 'Bits 1–3 must add the carry coming from the previous bit stage, which a half adder cannot accept.'],
+      ['3. Why is it called "ripple"?', 'The carry propagates sequentially stage-by-stage from bit 0 (fa0) to bit 3 (fa3).'],
+      ['4. What is the worst-case delay?', 'When a carry passes through all 4 stages (e.g., 1111 + 0001). Delay scales linearly (~N stages for N bits).'],
+      ['5. How can you make it faster?', 'Use a Carry-Lookahead Adder (CLA), which computes carries in parallel instead of waiting stage-by-stage.'],
+      ['6. Why OR for cout, not XOR?', 'The two internal carries c1 and c2 can never both be 1 at the same time, so OR suffices.'],
+      ['7. What does cout = 1 mean?', 'For unsigned addition, the result exceeded 15 and does not fit in 4 bits.'],
+      ['8. Combinational or sequential?', 'Combinational — no clock, no memory; outputs depend solely on current inputs.'],
+      ['9. What does `timescale 1ns/1ps do?', 'Sets time unit = 1 ns (so #10 waits 10 ns) and simulation precision = 1 ps.'],
+      ['10. What is .a(a[0])?', 'A named port connection wiring the submodule port a to bit 0 of the 4-bit bus a.'],
+      ['11. Why #10 in the testbench?', 'Gives combinational carry logic time to ripple and settle before checking outputs.'],
+      ['12. Why !== and not !=?', '!= returns X when comparing X/Z, and if(X) is treated as false (hiding bugs). !== strictly catches X and Z.'],
+      ['13. Task vs. function?', 'A task can contain time delays (#10); a function must execute in zero simulation time.'],
+      ['14. Can the testbench become hardware?', 'No — initial, #10, $display, and $finish are simulation-only constructs.'],
+      ['15. How many input combinations exist?', '16 × 16 × 2 = 512 combinations; the 8 targeted vectors cover all key corner cases.'],
+      ['16. How do you know the testbench works?', 'Intentionally mutate/break full_adder and verify the testbench catches and reports errors.']
+    ];
+    const VIVA_TRICKS = [
+      ['1. What if you remove #10?', 'Checks run at t = 0 on stale values before the outputs have updated.'],
+      ['2. Port name mismatch (.sum vs s)?', 'Fails to compile — named ports must match the submodule declaration exactly.'],
+      ['3. fa1 cin wired to module cin instead of c1?', 'Carry from bit 0 is lost (e.g. 1 + 1 produces 0 instead of 2).'],
+      ['4. Is cout the same as overflow?', 'Yes for unsigned addition; for signed two\'s-complement arithmetic, overflow is V = c3 XOR cout.'],
+      ['5. What does 15 + 1 produce?', 's = 0000, cout = 1 (decimal 16 needs 5 bits: 5\'b10000).'],
+      ['6. Can rca4 subtract?', 'Yes! In two\'s complement, a - b = a + (~b) + 1 — invert b and set cin = 1. Try the Subtract toggle above!']
+    ];
+
+    function buildVivaList(elId, items) {
+      const el = document.getElementById(elId);
+      el.innerHTML = items.map(([q, a]) => `
+        <div class="viva-item">
+          <button class="viva-q" type="button"><span>${q}</span><span class="mono" style="color:var(--accent-ink);">+</span></button>
+          <div class="viva-a">${a}</div>
+        </div>
+      `).join('');
+      el.querySelectorAll('.viva-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.parentElement;
+          item.classList.toggle('open');
+          btn.lastElementChild.textContent = item.classList.contains('open') ? '−' : '+';
+        });
+      });
+    }
+    buildVivaList('viva-expected', VIVA_EXPECTED);
+    buildVivaList('viva-tricks', VIVA_TRICKS);
+
+    document.getElementById('viva-expand').addEventListener('click', () => {
+      document.querySelectorAll('.viva-item').forEach(it => { it.classList.add('open'); it.querySelector('.viva-q').lastElementChild.textContent = '−'; });
+    });
+    document.getElementById('viva-collapse').addEventListener('click', () => {
+      document.querySelectorAll('.viva-item').forEach(it => { it.classList.remove('open'); it.querySelector('.viva-q').lastElementChild.textContent = '+'; });
+    });
   </script>
 </body>
 </html>
