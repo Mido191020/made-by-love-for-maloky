@@ -2,7 +2,11 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" id="meta-theme-color" content="#f7f4ee" />
   <title>Sorting Lab · Made by love for Maloky</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -79,6 +83,13 @@
       font-size: 15px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+    }
+
+    button, a, input, select, textarea, .btn, .nav-item, .quiz-opt, .ref-tab, .sym-pill, .step-dot {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     h1, h2, h3 {
@@ -98,15 +109,41 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      height: 56px;
+      min-height: 56px;
       background: var(--surface);
       border-bottom: 1px solid var(--hairline);
-      padding: 0 20px;
+      padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drawer-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(11, 12, 14, 0.45);
+    }
+    .drawer-backdrop.open { display: block; }
     .brand {
       display: flex;
       align-items: center;
@@ -157,10 +194,7 @@
       display: grid;
       grid-template-columns: 268px 1fr;
       min-height: calc(100vh - 56px);
-    }
-    @media (max-width: 960px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { border-right: none; border-bottom: 1px solid var(--hairline); }
+      min-height: calc(100dvh - 56px);
     }
 
     /* Sidebar */
@@ -857,6 +891,7 @@
     footer {
       margin-top: 32px;
       padding-top: 16px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
       border-top: 1px solid var(--hairline);
       font-size: 12px;
       color: var(--ink-3);
@@ -865,12 +900,115 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
+    /* Mobile-First Polish for iOS Safari & Chrome (360px - 768px) */
+    .card, .grid-2, .grid-3, .grid-walkthrough { min-width: 0; max-width: 100%; }
+    .code-box, .flow-box, .bars-stage {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .flow-box svg { max-width: 100%; height: auto; }
+
+    /* Custom Tappable Range Slider for Safari & Chrome */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--hairline-strong);
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+      cursor: pointer;
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .menu-toggle { display: inline-flex; }
+      .drawer-head { display: flex; }
+      #kbd-hint { display: none; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(304px, 86vw);
+        z-index: 50;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border-right: 1px solid var(--hairline-strong);
+        border-bottom: none;
+        padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+        transform: translateX(-100%);
+        transition: transform 0.2s ease-out;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    @media (max-width: 768px) {
+      input[type="text"], select, textarea { font-size: 16px; min-height: 44px; }
+      .btn, .btn-sm, .quiz-opt, .ref-tab, .nav-item { min-height: 44px; }
+      .sym-pill { min-height: 36px; padding: 6px 12px; }
+      .main {
+        padding: 20px max(16px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+      table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #ps7-custom { width: 100% !important; max-width: 100%; }
+      .reg-cond { margin-left: 0; width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .topbar { gap: 8px; padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)); }
+      .brand { gap: 8px; }
+      .brand-title { display: none; }
+      .love-dedication { font-size: 12px; padding: 4px 8px; }
+      #theme-toggle span { display: none; }
+      #theme-toggle { width: 44px; padding: 0; justify-content: center; }
+      .tile { width: 44px; height: 52px; }
+      .tile-val { font-size: 14px; }
+      .tile-row { gap: 6px; }
+      .race-box { width: 38px; height: 38px; font-size: 12px; }
+      .bars-stage { gap: 4px; padding: 26px 8px 8px; }
+      .bar-col { min-width: 24px; }
+      .bar-val { font-size: 10.5px; }
+      .bar-ptr { font-size: 9px; padding: 1px 3px; }
+    }
   </style>
 </head>
 <body>
   <!-- TOP HEADER -->
   <header class="topbar">
     <div class="brand">
+      <button class="btn menu-toggle" id="menu-toggle" aria-label="Open lessons menu" aria-expanded="false">
+        <i data-lucide="menu" style="width:18px;height:18px;stroke-width:1.75"></i>
+      </button>
       <div class="brand-mark">S1</div>
       <div class="brand-title">CIE 205 · Sorting I Interactive Lab</div>
       <span class="love-dedication">
@@ -887,9 +1025,17 @@
     </div>
   </header>
 
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
   <div class="shell">
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
+      <div class="drawer-head">
+        <span>Lessons (1 – 9)</span>
+        <button class="btn" id="menu-close" aria-label="Close lessons menu" style="width:44px;height:44px;padding:0;justify-content:center;">
+          <i data-lucide="x" style="width:18px;height:18px;stroke-width:1.75"></i>
+        </button>
+      </div>
       <div class="side-heading">Lecture 8 · Sorting I</div>
       <ul class="nav-list">
         <li><button class="nav-item active" data-lesson="intro"><span class="nav-left"><span class="nav-num">01</span> Motivation &amp; Search Race</span></button></li>
@@ -1833,11 +1979,30 @@
       });
     });
 
-    // Theme toggle
+    // Theme toggle + mobile theme-color sync
     document.getElementById('theme-toggle').addEventListener('click', () => {
       const root = document.documentElement;
-      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', next === 'dark' ? '#0b0c0e' : '#f7f4ee');
     });
+
+    // Mobile drawer controls
+    const sidebarEl = document.getElementById('sidebar');
+    const backdropEl = document.getElementById('drawer-backdrop');
+    const menuToggleEl = document.getElementById('menu-toggle');
+    const menuCloseEl = document.getElementById('menu-close');
+    function setDrawer(open) {
+      if (!sidebarEl || !backdropEl) return;
+      sidebarEl.classList.toggle('open', open);
+      backdropEl.classList.toggle('open', open);
+      if (menuToggleEl) menuToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (menuToggleEl) menuToggleEl.addEventListener('click', () => setDrawer(!sidebarEl.classList.contains('open')));
+    if (menuCloseEl) menuCloseEl.addEventListener('click', () => setDrawer(false));
+    if (backdropEl) backdropEl.addEventListener('click', () => setDrawer(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
 
     // Sidebar navigation & progress tracking
     const TOTAL_LESSONS = 9;
@@ -1855,6 +2020,7 @@
         document.getElementById('lesson-' + id).classList.add('active');
         document.getElementById('prog-text').textContent = `${visited.size} / ${TOTAL_LESSONS}`;
         document.getElementById('prog-fill').style.transform = `scaleX(${visited.size / TOTAL_LESSONS})`;
+        setDrawer(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
